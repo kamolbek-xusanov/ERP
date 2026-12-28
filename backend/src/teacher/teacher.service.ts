@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { HomeworkStatus } from '../common/enums';
 import { average } from '../common/utils';
-import { openPassword } from '../common/credentials';
 import { Lesson, User } from '../database/entities';
 import { AttendanceService } from '../lessons/attendance.service';
 import { ExamsService } from '../exams/exams.service';
@@ -96,7 +95,6 @@ export class TeacherService {
         name: entry.name,
         login: account.get(entry.studentId)?.login ?? '',
         phone: account.get(entry.studentId)?.phone ?? null,
-        password: openPassword(account.get(entry.studentId)?.credentialEnc),
         rank: entry.rank,
         xp: entry.xp,
         gems: entry.gems,

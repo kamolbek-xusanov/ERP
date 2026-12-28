@@ -5,19 +5,15 @@ Hamma qoida va raqam `backend_structure.pdf` hujjatidan olingan.
 
 ## Tez ishga tushirish
 
-Talab: Node.js 20+, PostgreSQL 14+ (yoki Docker).
+Talab: Node.js 20+. PostgreSQL yoki Docker shart emas: `npm run db:local` lokal bazani o'zi ko'taradi.
 
-1. Bazani ko'taring:
-   `docker compose up -d db`
-2. Paketlarni o'rnating:
-   `npm install`
-3. Sozlamalar fayli:
-   `cp .env.example .env`
-   JWT_ACCESS_SECRET va JWT_REFRESH_SECRET qiymatlarini o'zgartiring.
-4. Demo ma'lumot (faqat development):
-   `npm run seed`
-5. Ishga tushiring:
-   `npm run start:dev`
+1. Paketlar: `npm install`
+2. Sozlamalar: `cp .env.example .env`, keyin `JWT_ACCESS_SECRET` va `JWT_REFRESH_SECRET` ga tasodifiy qiymat yozing.
+3. Baza (alohida terminalda ochiq tursin): `npm run db:local`
+   Docker bo'lsa: `docker compose up -d db` va `.env` da portni 5432 qiling.
+4. Jadvallar: `npm run migration:run`
+5. Demo ma'lumot (faqat development): `npm run seed`
+6. Server: `npm run start:dev`
 
 Manzillar:
 - API: http://localhost:3000/api/v1
@@ -37,10 +33,13 @@ Docker bilan to'liq ishga tushirish: `docker compose up --build`, keyin `docker 
 - `npm run build` va `npm run start:prod` production
 - `npm run seed` demo ma'lumot
 - `npm test` unit testlar
-- `npm run migration:generate -- src/database/migrations/Init` migratsiya yaratish
-- `npm run migration:run` migratsiyani bajarish
+- `npm run test:e2e` API testlari. Vaqtinchalik PostgreSQL'ni o'zi ko'taradi va o'chiradi. Boshqa server uchun `TEST_DATABASE_URL` bering
+- `npm run migration:generate -- src/database/migrations/Nomi` entity o'zgarganda migratsiya yaratish
+- `npm run migration:run` migratsiyani bajarish, `npm run migration:revert` oxirgisini qaytarish
+- `npm run migration:run:prod` build'dan keyin, production'da
 
 Production uchun `DB_SYNC=false` qo'ying va migratsiyadan foydalaning.
+Oldin `DB_SYNC=true` bilan yaratilgan bazada jadvallar bor, shuning uchun `Init` migratsiyasi unda xato beradi. Bunday bazani zaxiralab, yangi bazaga ko'chirish kerak.
 
 ## Sozlamalar (.env)
 
@@ -81,6 +80,10 @@ Swaggerda ishlash:
 4. `POST /auth/logout` hamma tokenlarni bekor qiladi (tokenVersion oshadi).
 
 Rol token ichidan olinadi. `/student/*` faqat STUDENT, `/teacher/*` faqat TEACHER, `/admin/*` faqat ADMIN. Mos kelmasa 403. Token yaroqsiz bo'lsa 401.
+
+### Parollar
+
+Bazada faqat bcrypt xesh saqlanadi, parolni hech kim qayta ko'ra olmaydi. Admin akkaunt ochganda yoki parolni yangilaganda parol ekranda bir marta ko'rinadi. Foydalanuvchi unutsa, admin yangisini beradi va eski sessiyalar tugaydi.
 
 ## Xato formati
 

@@ -18,24 +18,21 @@ function Students({ groupId }: { groupId: string }) {
             className="btn-sm"
             onClick={() =>
               downloadCsv('oquvchilar.csv', [
-                ['Ism', 'Login', 'Parol', 'Telefon'],
-                ...rows.map((r) => [r.name, r.login, r.password ?? "o'zgartirgan", r.phone]),
+                ['Ism', 'Login', 'Telefon'],
+                ...rows.map((r) => [r.name, r.login, r.phone]),
               ])
             }
           >
-            Login/parollarni yuklab olish (CSV)
+            Ro'yxatni yuklab olish (CSV)
           </Button>
         </div>
-        <Table head={['O\'rin', 'Ism', 'Login', 'Parol', 'XP', 'Kumush', "O'rtacha ball", 'Qatnashgan', 'Berilgan vazifa', 'Baholangan', 'Kutilmoqda']}>
+        <Table head={['O\'rin', 'Ism', 'Login', 'XP', 'Kumush', "O'rtacha ball", 'Qatnashgan', 'Berilgan vazifa', 'Baholangan', 'Kutilmoqda']}>
           {rows.map((r) => (
             <tr key={r.studentId}>
               <td>{r.rank}</td>
               <td>{r.name}</td>
               <td>
                 <Credential value={r.login} />
-              </td>
-              <td>
-                <Credential secret value={r.password} empty="O'zgartirgan" />
               </td>
               <td>{r.xp}</td>
               <td>{r.gems}</td>

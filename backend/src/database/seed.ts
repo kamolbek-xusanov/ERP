@@ -3,7 +3,6 @@ import { NestFactory } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../app.module';
 import { Day, HomeworkStatus, Role } from '../common/enums';
-import { sealPassword } from '../common/credentials';
 import { addDays, addHours, hashPassword, todayKey } from '../common/utils';
 import { seedDemo } from './seed-demo';
 import {
@@ -49,7 +48,7 @@ async function seed() {
 
   const makeUser = async (role: Role, login: string, fullName: string, password: string, phone: string) => {
     const user = await em.save(
-      em.create(User, { role, login, fullName, phone, passwordHash: await hashPassword(password), credentialEnc: sealPassword(password), email: `${login}@skillsup.uz` }),
+      em.create(User, { role, login, fullName, phone, passwordHash: await hashPassword(password), email: `${login}@skillsup.uz` }),
     );
     if (role === Role.STUDENT) await em.insert(Student, { userId: user.id });
     if (role === Role.TEACHER) await em.insert(Teacher, { userId: user.id });

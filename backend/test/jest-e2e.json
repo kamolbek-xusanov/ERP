@@ -1,0 +1,12 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "roots": ["<rootDir>/test"],
+  "testRegex": "\\.e2e-spec\\.ts$",
+  "transform": { "^.+\\.ts$": ["ts-jest", { "tsconfig": "<rootDir>/test/tsconfig.json" }] },
+  "testEnvironment": "node",
+  "testTimeout": 30000,
+  "maxWorkers": 3,
+  "globalSetup": "<rootDir>/test/global-setup.mjs",
+  "globalTeardown": "<rootDir>/test/global-teardown.mjs"
+}

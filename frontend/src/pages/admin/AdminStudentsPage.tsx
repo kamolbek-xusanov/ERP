@@ -2,12 +2,12 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import { AdminGroup, AdminStudent } from '../../api/types';
-import { Credential, downloadCsv } from '../../components/Credentials';
+import { Credential, IssuedCredentials, IssuedCredentialsBox, downloadCsv } from '../../components/Credentials';
 import { Badge, Button, Card, Empty, Field, FormError, Input, PageHeader, Pager, Query, Select, Table } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { AccountForm } from './AccountForm';
 
-function CreateForm({ groups }: { groups: AdminGroup[] }) {
+function CreateForm({ groups, onIssued }: { groups: AdminGroup[]; onIssued: (v: IssuedCredentials) => void }) {
   const [selected, setSelected] = useState<string[]>([]);
   const m = useAction(
     (v: Record<string, unknown>) => api.post('/admin/students', v),
@@ -18,6 +18,7 @@ function CreateForm({ groups }: { groups: AdminGroup[] }) {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
+    const issued = { name: String(f.get('fullName')), login: String(f.get('login')).toLowerCase(), password: String(f.get('password')) };
     m.mutate(
       {
         fullName: f.get('fullName'),
@@ -26,7 +27,12 @@ function CreateForm({ groups }: { groups: AdminGroup[] }) {
         password: f.get('password'),
         groupIds: selected,
       },
-      { onSuccess: () => form.reset() },
+      {
+        onSuccess: () => {
+          form.reset();
+          onIssued(issued);
+        },
+      },
     );
   };
   return (
@@ -76,6 +82,7 @@ export default function AdminStudentsPage() {
   const [q, setQ] = useState(params0.get('q') ?? '');
   useEffect(() => setQ(params0.get('q') ?? ''), [params0]);
   const [groupId, setGroupId] = useState('');
+  const [issued, setIssued] = useState<IssuedCredentials | null>(null);
   const [account, setAccount] = useState<AdminStudent | null>(null);
   const [enrol, setEnrol] = useState<{ student: AdminStudent; groupId: string } | null>(null);
   const groups = useGet<AdminGroup[]>('/admin/groups');
@@ -92,8 +99,9 @@ export default function AdminStudentsPage() {
   return (
     <>
       <PageHeader title="O'quvchilar" />
-      <Query q={groups}>{(g) => <CreateForm groups={g} />}</Query>
-      {account && <AccountForm key={account.id} kind="students" id={account.id} name={account.fullName} phone={account.phone} onClose={() => setAccount(null)} />}
+      <Query q={groups}>{(g) => <CreateForm groups={g} onIssued={setIssued} />}</Query>
+      {issued && <IssuedCredentialsBox value={issued} onClose={() => setIssued(null)} />}
+      {account && <AccountForm key={account.id} kind="students" id={account.id} name={account.fullName} phone={account.phone} onClose={() => setAccount(null)} onIssued={setIssued} />}
       <Card title="Ro'yxat">
         <div className="toolbar">
           <Input placeholder="Qidirish: ism, login, telefon" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -110,8 +118,8 @@ export default function AdminStudentsPage() {
             disabled={!list.data?.length}
             onClick={() =>
               downloadCsv('oquvchilar.csv', [
-                ['Ism', 'Login', 'Parol', 'Telefon', 'Guruhlar'],
-                ...(list.data ?? []).map((s) => [s.fullName, s.login, s.password ?? "o'zgartirgan", s.phone, s.groups.map((g) => g.name).join('; ')]),
+                ['Ism', 'Login', 'Telefon', 'Guruhlar'],
+                ...(list.data ?? []).map((s) => [s.fullName, s.login, s.phone, s.groups.map((g) => g.name).join('; ')]),
               ])
             }
           >
@@ -125,7 +133,7 @@ export default function AdminStudentsPage() {
               <Empty>O'quvchi topilmadi.</Empty>
             ) : (
               <>
-              <Table head={['Ism', 'Login', 'Telefon', 'Guruhlar', 'Parol', '']}>
+              <Table head={['Ism', 'Login', 'Telefon', 'Guruhlar', '']}>
                 {items.map((s) => (
                   <tr key={s.id}>
                     <td>
@@ -163,9 +171,6 @@ export default function AdminStudentsPage() {
                           + guruhga qo'shish
                         </button>
                       )}
-                    </td>
-                    <td>
-                      <Credential secret value={s.password} empty="O'zgartirgan" />
                     </td>
                     <td>
                       <div className="toolbar">

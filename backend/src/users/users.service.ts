@@ -10,7 +10,6 @@ import {
   normalizePhone,
   verifyPassword,
 } from '../common/utils';
-import { sealPassword } from '../common/credentials';
 import { Student, Teacher, User, UserSettings } from '../database/entities';
 import { FilesService } from '../files/files.service';
 import { ChangePasswordDto } from '../auth/auth.dto';
@@ -63,7 +62,7 @@ export class UsersService {
       throw fieldError('next', "Parolda kamida bitta harf va bitta raqam bo'lishi kerak.");
     }
     if (dto.next === dto.current) throw fieldError('next', 'Yangi parol eskisidan farq qilishi kerak.');
-    await this.users.update({ id }, { passwordHash: await hashPassword(dto.next), passwordChangedAt: new Date(), credentialEnc: null });
+    await this.users.update({ id }, { passwordHash: await hashPassword(dto.next), passwordChangedAt: new Date() });
   }
 
   async getSettings(userId: string) {
@@ -96,7 +95,7 @@ export class UsersService {
     if (data.password.length < 8) throw fieldError('password', "Parol kamida 8 belgidan iborat bo'lsin.");
     await this.assertLoginFree(login, undefined, em);
     const user = await em.save(
-      em.create(User, { role, login, fullName, phone, passwordHash: await hashPassword(data.password), credentialEnc: sealPassword(data.password) }),
+      em.create(User, { role, login, fullName, phone, passwordHash: await hashPassword(data.password) }),
     );
     if (role === Role.STUDENT) await em.insert(Student, { userId: user.id });
     if (role === Role.TEACHER) await em.insert(Teacher, { userId: user.id });
@@ -132,7 +131,6 @@ export class UsersService {
       if (data.password.length < 8) throw fieldError('password', "Parol kamida 8 belgidan iborat bo'lsin.");
       patch.passwordHash = await hashPassword(data.password);
       patch.passwordChangedAt = new Date();
-      patch.credentialEnc = sealPassword(data.password);
     }
     if (!Object.keys(patch).length) throw new UnprocessableEntityException({ message: "O'zgartirish uchun maydon kiriting." });
     await repo.update({ id: user.id }, { ...patch, ...(credentialsChanged ? { tokenVersion: user.tokenVersion + 1 } : {}) });

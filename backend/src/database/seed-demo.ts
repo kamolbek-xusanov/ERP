@@ -2,7 +2,6 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { DataSource, EntityManager } from 'typeorm';
 import { AppModule } from '../app.module';
-import { sealPassword } from '../common/credentials';
 import { Day, HomeworkStatus, Role } from '../common/enums';
 import { addDays, addHours, hashPassword, todayKey } from '../common/utils';
 import {
@@ -99,12 +98,11 @@ export async function seedDemo(em: EntityManager) {
 
   const createUsers = async (role: Role, count: number, plain: string) => {
     const rows: User[] = [];
-    const sealed = sealPassword(plain);
     const hash = await hashOf(plain);
     for (let i = 0; i < count; i += 1) {
       const p = person(i);
       const login = unique(`${ascii(p.first)}.${ascii(p.last)}`);
-      rows.push(em.create(User, { role, login, fullName: `${p.first} ${p.last}`, phone: phone(), email: `${login}@skillsup.uz`, passwordHash: hash, credentialEnc: sealed }));
+      rows.push(em.create(User, { role, login, fullName: `${p.first} ${p.last}`, phone: phone(), email: `${login}@skillsup.uz`, passwordHash: hash }));
     }
     const saved: User[] = [];
     for (const part of chunk(rows, 100)) saved.push(...(await em.save(part)));
@@ -249,7 +247,7 @@ async function main() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   const summary = await seedDemo(app.get(DataSource).manager);
   console.log("Demo ma'lumotlar qo'shildi:", summary);
-  console.log(`  ustozlar: parol ${TEACHER_PASSWORD}, o'quvchilar: parol ${STUDENT_PASSWORD} (admin panelda login va parol ko'rinadi)`);
+  console.log(`  ustozlar: parol ${TEACHER_PASSWORD}, o'quvchilar: parol ${STUDENT_PASSWORD}`);
   await app.close();
 }
 

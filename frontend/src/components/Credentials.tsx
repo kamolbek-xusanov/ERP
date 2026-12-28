@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Icon } from './icons';
 
-/** Login va parolni ko'rsatadi; parol yashirin, ko'z tugmasi bilan ochiladi, nusxa olish mumkin. */
+/** Qiymatni nusxa olish tugmasi bilan ko'rsatadi. `secret` bo'lsa, ko'z tugmasi bosilguncha yashirin turadi. */
 export function Credential({ value, secret = false, empty }: { value?: string | null; secret?: boolean; empty?: string }) {
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -27,6 +27,32 @@ export function Credential({ value, secret = false, empty }: { value?: string | 
         <Icon name={copied ? 'check' : 'copy'} size={16} />
       </button>
     </span>
+  );
+}
+
+export interface IssuedCredentials {
+  name: string;
+  login?: string;
+  password: string;
+}
+
+/**
+ * Hozir kiritilgan parolni bir marta ko'rsatadi. Serverda faqat bcrypt xesh saqlanadi,
+ * shuning uchun oyna yopilgach parolni qayta ko'rib bo'lmaydi, faqat yangisini berish mumkin.
+ */
+export function IssuedCredentialsBox({ value, onClose }: { value: IssuedCredentials; onClose: () => void }) {
+  return (
+    <div className="success-box" role="status">
+      <strong>{value.name}: parolni hozir foydalanuvchiga bering</strong>
+      <p>Parol keyin qayta ko'rsatilmaydi. Unutilsa, tahrirlash orqali yangisini bering.</p>
+      <div className="toolbar" style={{ marginBottom: 0 }}>
+        {value.login && <Credential value={value.login} />}
+        <Credential secret value={value.password} />
+        <button type="button" className="link" onClick={onClose}>
+          Yopish
+        </button>
+      </div>
+    </div>
   );
 }
 

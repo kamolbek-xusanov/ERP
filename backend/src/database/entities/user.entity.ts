@@ -25,8 +25,6 @@ export class User {
 
   @Column({ name: 'avatar_file_id', type: 'uuid', nullable: true }) avatarFileId: string | null;
 
-  @Column({ name: 'credential_enc', type: 'text', nullable: true }) credentialEnc: string | null;
-
   @Column({ name: 'is_active', type: 'boolean', default: true }) isActive: boolean;
 
   @Column({ name: 'token_version', type: 'int', default: 0 }) tokenVersion: number;

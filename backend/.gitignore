@@ -4,3 +4,6 @@ uploads
 .env
 *.log
 coverage
+.localdb
+*.tsbuildinfo
+.localdb-test

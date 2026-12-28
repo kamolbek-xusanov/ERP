@@ -237,7 +237,6 @@ export interface StudentStat {
   name: string;
   login: string;
   phone: string | null;
-  password: string | null;
   rank: number;
   xp: number;
   gems: number;
@@ -348,8 +347,6 @@ export interface AdminStudent {
   isActive?: boolean;
   groups: { id: string; name: string }[];
   passwordChangedAt: string | null;
-  /** Admin/ustoz uchun: foydalanuvchi parolini o'zgartirmagan bo'lsa, boshlang'ich parol. */
-  password?: string | null;
   studentsCount?: number;
   isNew?: boolean;
 }

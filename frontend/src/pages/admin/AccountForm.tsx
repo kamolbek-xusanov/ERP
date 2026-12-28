@@ -1,9 +1,10 @@
 import { FormEvent } from 'react';
 import { api } from '../../api/client';
+import { IssuedCredentials } from '../../components/Credentials';
 import { Button, Card, Field, FormError, Input } from '../../components/ui';
 import { useAction } from '../../hooks/useApi';
 
-export function AccountForm({ kind, id, name, phone, onClose }: { kind: 'students' | 'teachers'; id: string; name: string; phone?: string | null; onClose: () => void }) {
+export function AccountForm({ kind, id, name, phone, onClose, onIssued }: { kind: 'students' | 'teachers'; id: string; name: string; phone?: string | null; onClose: () => void; onIssued: (v: IssuedCredentials) => void }) {
   const m = useAction(
     (v: { fullName?: string; phone?: string; login?: string; password?: string }) => api.put(`/admin/${kind}/${id}/account`, v),
     [`/admin/${kind}`, '/admin/audit-logs', '/admin/groups'],
@@ -21,7 +22,7 @@ export function AccountForm({ kind, id, name, phone, onClose }: { kind: 'student
     const password = String(f.get('password') ?? '');
     if (login) body.login = login;
     if (password) body.password = password;
-    m.mutate(body);
+    m.mutate(body, { onSuccess: () => password && onIssued({ name: fullName || name, login: login || undefined, password }) });
   };
   return (
     <Card title={`${name}: ma'lumotlarni tahrirlash`} subtitle="Faqat o'zgartirmoqchi bo'lgan maydonlarni to'ldiring.">

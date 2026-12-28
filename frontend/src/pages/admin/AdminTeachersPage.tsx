@@ -2,13 +2,13 @@ import { FormEvent, Fragment, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import { AdminStudent } from '../../api/types';
-import { Credential, downloadCsv } from '../../components/Credentials';
+import { Credential, IssuedCredentials, IssuedCredentialsBox, downloadCsv } from '../../components/Credentials';
 import { Button, Card, Empty, Field, FormError, Input, Loader, PageHeader, Query, Table } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { norm } from '../../hooks/useSearchIndex';
 import { AccountForm } from './AccountForm';
 
-/** Ustozning o'quvchilari: login va parol bilan (admin ko'radi). */
+/** Ustozning o'quvchilari: aloqa ma'lumotlari bilan (admin ko'radi). */
 function TeacherStudents({ teacher }: { teacher: AdminStudent }) {
   const q = useGet<AdminStudent[]>(`/admin/teachers/${teacher.id}/students`);
   return (
@@ -21,8 +21,8 @@ function TeacherStudents({ teacher }: { teacher: AdminStudent }) {
           disabled={!q.data?.length}
           onClick={() =>
             downloadCsv(`${teacher.login}-oquvchilari.csv`, [
-              ['Ism', 'Login', 'Parol', 'Telefon', 'Guruhlar'],
-              ...(q.data ?? []).map((s) => [s.fullName, s.login, s.password ?? "o'zgartirgan", s.phone, s.groups.map((g) => g.name).join('; ')]),
+              ['Ism', 'Login', 'Telefon', 'Guruhlar'],
+              ...(q.data ?? []).map((s) => [s.fullName, s.login, s.phone, s.groups.map((g) => g.name).join('; ')]),
             ])
           }
         >
@@ -33,15 +33,12 @@ function TeacherStudents({ teacher }: { teacher: AdminStudent }) {
       {q.error && <div className="error-box">{q.error.message}</div>}
       {q.data && q.data.length === 0 && <Empty>Bu ustozda hali o'quvchi yo'q.</Empty>}
       {q.data && q.data.length > 0 && (
-        <Table head={['Ism', 'Login', 'Parol', 'Telefon', 'Guruh']}>
+        <Table head={['Ism', 'Login', 'Telefon', 'Guruh']}>
           {q.data.map((s) => (
             <tr key={s.id}>
               <td>{s.fullName}</td>
               <td>
                 <Credential value={s.login} />
-              </td>
-              <td>
-                <Credential secret value={s.password} empty="O'zgartirgan" />
               </td>
               <td>{s.phone}</td>
               <td>{s.groups.map((g) => g.name).join(', ')}</td>
@@ -59,6 +56,7 @@ export default function AdminTeachersPage() {
   const [filter, setFilter] = useState(params.get('q') ?? '');
   useEffect(() => setFilter(params.get('q') ?? ''), [params]);
   const match = (t: AdminStudent) => !filter.trim() || norm(`${t.fullName} ${t.login} ${t.phone ?? ''}`).includes(norm(filter));
+  const [issued, setIssued] = useState<IssuedCredentials | null>(null);
   const [account, setAccount] = useState<AdminStudent | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const m = useAction((v: Record<string, unknown>) => api.post('/admin/teachers', v), ['/admin/teachers', '/admin/dashboard']);
@@ -66,14 +64,20 @@ export default function AdminTeachersPage() {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
+    const next = { name: String(f.get('fullName')), login: String(f.get('login')).toLowerCase(), password: String(f.get('password')) };
     m.mutate(
       { fullName: f.get('fullName'), phone: f.get('phone'), login: String(f.get('login')).toLowerCase(), password: f.get('password') },
-      { onSuccess: () => form.reset() },
+      {
+        onSuccess: () => {
+          form.reset();
+          setIssued(next);
+        },
+      },
     );
   };
   return (
     <>
-      <PageHeader title="Ustozlar" subtitle="Ustozlar, ularning o'quvchilari, login va parollari" />
+      <PageHeader title="Ustozlar" subtitle="Ustozlar, ularning o'quvchilari va loginlari" />
       <Card title="Ustoz qo'shish">
         <form className="form" onSubmit={submit}>
           <div className="form-row">
@@ -100,7 +104,8 @@ export default function AdminTeachersPage() {
           </div>
         </form>
       </Card>
-      {account && <AccountForm key={account.id} kind="teachers" id={account.id} name={account.fullName} phone={account.phone} onClose={() => setAccount(null)} />}
+      {issued && <IssuedCredentialsBox value={issued} onClose={() => setIssued(null)} />}
+      {account && <AccountForm key={account.id} kind="teachers" id={account.id} name={account.fullName} phone={account.phone} onClose={() => setAccount(null)} onIssued={setIssued} />}
       <Card title="Ro'yxat">
         <div className="toolbar">
           <Input placeholder="Qidirish: ism, login, telefon" value={filter} onChange={(e) => setFilter(e.target.value)} />
@@ -109,8 +114,8 @@ export default function AdminTeachersPage() {
             disabled={!list.data?.length}
             onClick={() =>
               downloadCsv('ustozlar.csv', [
-                ['Ism', 'Login', 'Parol', 'Telefon', "O'quvchilar soni", 'Guruhlar'],
-                ...(list.data ?? []).map((t) => [t.fullName, t.login, t.password ?? "o'zgartirgan", t.phone, t.studentsCount ?? 0, t.groups.map((g) => g.name).join('; ')]),
+                ['Ism', 'Login', 'Telefon', "O'quvchilar soni", 'Guruhlar'],
+                ...(list.data ?? []).map((t) => [t.fullName, t.login, t.phone, t.studentsCount ?? 0, t.groups.map((g) => g.name).join('; ')]),
               ])
             }
           >
@@ -123,16 +128,13 @@ export default function AdminTeachersPage() {
             return items.length === 0 ? (
               <Empty>Ustoz topilmadi.</Empty>
             ) : (
-              <Table head={['Ism', 'Login', 'Parol', 'Telefon', "O'quvchilar", 'Guruhlar', '']}>
+              <Table head={['Ism', 'Login', 'Telefon', "O'quvchilar", 'Guruhlar', '']}>
                 {items.map((t) => (
                   <Fragment key={t.id}>
                     <tr>
                       <td>{t.fullName}</td>
                       <td>
                         <Credential value={t.login} />
-                      </td>
-                      <td>
-                        <Credential secret value={t.password} empty="O'zgartirgan" />
                       </td>
                       <td>{t.phone}</td>
                       <td>{t.studentsCount ?? 0} ta</td>
@@ -150,7 +152,7 @@ export default function AdminTeachersPage() {
                     </tr>
                     {open === t.id && (
                       <tr className="row-expand">
-                        <td colSpan={7}>
+                        <td colSpan={6}>
                           <TeacherStudents teacher={t} />
                         </td>
                       </tr>

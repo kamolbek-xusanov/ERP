@@ -4,7 +4,6 @@ import { DataSource, In, Repository } from 'typeorm';
 import { AuditService } from '../audit/audit.module';
 import { Day, Role } from '../common/enums';
 import { RULES } from '../config/rules';
-import { openPassword } from '../common/credentials';
 import { dayOf, diffDays, fieldError, todayKey } from '../common/utils';
 import { Group, GroupMember, Room, User } from '../database/entities';
 import { GroupsService } from '../groups/groups.service';
@@ -69,7 +68,6 @@ export class AdminService {
       isActive: u.isActive,
       groups,
       passwordChangedAt: u.passwordChangedAt,
-      password: openPassword(u.credentialEnc),
       isNew: Date.now() - u.createdAt.getTime() < RULES.NEW_STUDENT_DAYS * 86400000,
     };
   }
@@ -145,12 +143,11 @@ export class AdminService {
       isActive: u.isActive,
       groups: groups.filter((g) => g.teacherId === u.id).map((g) => ({ id: g.id, name: g.name })),
       passwordChangedAt: u.passwordChangedAt,
-      password: openPassword(u.credentialEnc),
       studentsCount: countFor(u.id),
     }));
   }
 
-  /** Ustozning barcha o'quvchilari (login va parol bilan). */
+  /** Ustozning barcha o'quvchilari (aloqa ma'lumotlari bilan). */
   async teacherStudents(teacherId: string) {
     const teacher = await this.users.findOneBy({ id: teacherId, role: Role.TEACHER });
     if (!teacher) throw new NotFoundException('Ustoz topilmadi.');
@@ -165,7 +162,6 @@ export class AdminService {
       phone: u.phone,
       login: u.login,
       isActive: u.isActive,
-      password: openPassword(u.credentialEnc),
       passwordChangedAt: u.passwordChangedAt,
       groups: members.filter((m) => m.studentId === u.id).map((m) => ({ id: m.groupId, name: names.get(m.groupId) ?? '' })),
     }));
@@ -174,7 +170,7 @@ export class AdminService {
   async createTeacher(dto: CreateUserDto, adminId: string) {
     const user = await this.ds.transaction((em) => this.accounts.createAccount(em, Role.TEACHER, dto));
     await this.audit.log(adminId, 'teacher.created', user.id, { login: user.login });
-    return { id: user.id, fullName: user.fullName, phone: user.phone, login: user.login, groups: [], passwordChangedAt: null, password: openPassword(user.credentialEnc), studentsCount: 0 };
+    return { id: user.id, fullName: user.fullName, phone: user.phone, login: user.login, groups: [], passwordChangedAt: null, studentsCount: 0 };
   }
 
   async listGroups() {

@@ -23,7 +23,7 @@ export { adminNav, studentNav, teacherNav };
 const GlideContext = createContext<(to: string) => void>(() => undefined);
 export const useGlide = () => useContext(GlideContext);
 
-function GlideLink({ to, className, onGo, children, ...rest }: { to: string; className?: string; onGo?: () => void; children: ReactNode; 'aria-current'?: 'page' }) {
+function GlideLink({ to, className, onGo, children, ...rest }: { to: string; className?: string; onGo?: () => void; children: ReactNode; 'aria-current'?: 'page'; 'aria-label'?: string }) {
   const glide = useGlide();
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -296,7 +296,8 @@ function HelpDialog({ onClose, role }: { onClose: () => void; role: 'STUDENT' | 
 
 /* ---------------------------------------------------------------- Foydalanuvchi menyusi */
 
-function UserMenu({ onNavigate, onLogout }: { onNavigate: (to: string) => void; onLogout: () => void }) {
+/** `bar` - telefonda pastki panelning o'ng chetidagi ko'rinishi, menyusi yuqoriga ochiladi. */
+function UserMenu({ onNavigate, onLogout, bar }: { onNavigate: (to: string) => void; onLogout: () => void; bar?: { active: boolean } }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const theme = useResolvedTheme();
@@ -309,15 +310,24 @@ function UserMenu({ onNavigate, onLogout }: { onNavigate: (to: string) => void; 
     onNavigate(to);
   };
   return (
-    <div className="user-menu" ref={box} style={{ position: 'relative' }}>
-      <button type="button" className="user-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Avatar name={user.fullName} fileId={user.avatarFileId} size={40} />
-        <span className="user-meta">
-          <strong>{user.fullName}</strong>
-          <span className="role">{ROLE_LABEL[user.role]}</span>
-        </span>
-        <Icon name="chevronDown" size={16} />
-      </button>
+    <div className="user-menu" ref={box}>
+      {bar ? (
+        <button type="button" className={`bb-item ${bar.active || open ? 'active' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="bb-icon">
+            <Avatar name={user.fullName} fileId={user.avatarFileId} size={28} />
+          </span>
+          <span className="bb-text">Profil</span>
+        </button>
+      ) : (
+        <button type="button" className="user-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Avatar name={user.fullName} fileId={user.avatarFileId} size={40} />
+          <span className="user-meta">
+            <strong>{user.fullName}</strong>
+            <span className="role">{ROLE_LABEL[user.role]}</span>
+          </span>
+          <Icon name="chevronDown" size={16} />
+        </button>
+      )}
       {open && (
         <div className="popover narrow" role="menu">
           <div className="menu-head">
@@ -366,19 +376,11 @@ function DrawerPrefs() {
 }
 
 /** Telefonda pastki menyu: bosh barmoq yetadigan joyda 4 ta asosiy bo'lim va to'liq menyu. */
-function BottomBar({ items, path, open, onMenu }: { items: NavItem[]; path: string; open: boolean; onMenu: () => void }) {
+function BottomBar({ items, path, children }: { items: NavItem[]; path: string; children: ReactNode }) {
   const current = activeItem(items, path);
-  // Menyu chapda (yon panel ham chapdan chiqadi), bosh sahifa o'ng chetda.
-  const [home, ...rest] = items.filter((i) => i.tab);
-  const tabs = home ? [...rest, home] : [];
+  const tabs = items.filter((i) => i.tab);
   return (
     <nav className="bottombar" aria-label="Asosiy bo'limlar">
-      <button type="button" className={`bb-item ${current && !current.tab ? 'active' : ''}`} aria-expanded={open} onClick={onMenu}>
-        <span className="bb-icon">
-          <Icon name="menu" size={22} />
-        </span>
-        <span className="bb-text">Menyu</span>
-      </button>
       {tabs.map((i) => (
         <GlideLink key={i.to} to={i.to} className={`bb-item ${current?.to === i.to ? 'active' : ''}`} aria-current={current?.to === i.to ? 'page' : undefined}>
           <span className="bb-icon">
@@ -387,6 +389,7 @@ function BottomBar({ items, path, open, onMenu }: { items: NavItem[]; path: stri
           <span className="bb-text">{i.label}</span>
         </GlideLink>
       ))}
+      {children}
     </nav>
   );
 }
@@ -530,6 +533,10 @@ export function AppShell({ items }: { items?: NavItem[] }) {
             <ThemeSwitch />
             <Notifications onNavigate={glide} />
             <UserMenu onNavigate={glide} onLogout={doLogout} />
+            {/* Telefonda chap chetda menyu tugmasi turadi, belgi esa shu yerga, o'ngga o'tadi */}
+            <GlideLink to={home} className="brand brand-end" aria-label="Eduvia">
+              <span className="brand-mark">E</span>
+            </GlideLink>
           </div>
         </header>
 
@@ -568,7 +575,9 @@ export function AppShell({ items }: { items?: NavItem[] }) {
             </div>
           </main>
         </div>
-        <BottomBar items={nav} path={shownPath} open={drawer} onMenu={() => setDrawer(true)} />
+        <BottomBar items={nav} path={shownPath}>
+          <UserMenu onNavigate={glide} onLogout={doLogout} bar={{ active: !!user && shownPath === PROFILE_PATH[user.role] }} />
+        </BottomBar>
         {help && user && <HelpDialog role={user.role} onClose={() => setHelp(false)} />}
       </div>
     </GlideContext.Provider>

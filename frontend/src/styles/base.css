@@ -3237,7 +3237,8 @@ a.btn:hover {
 /* ---------------------------------------------------------------- Telefon */
 
 .bottombar,
-.drawer-prefs {
+.drawer-prefs,
+.brand-end {
   display: none;
 }
 
@@ -3248,9 +3249,9 @@ a.btn:hover {
     --bottombar-h: 66px;
   }
 
-  /* Yuqori panel: logotip, qidiruv, bildirishnoma va profil. Til va mavzu menyuda. */
+  /* Yuqori panel: menyu, nom, qidiruv, bildirishnoma va belgi. Til va mavzu menyuda, profil pastda. */
   .topbar {
-    padding: 0 7px 0 14px;
+    padding: 0 7px;
   }
 
   .topbar .brand-name {
@@ -3258,15 +3259,21 @@ a.btn:hover {
     font-size: 20px;
   }
 
-  .topbar .brand-mark {
-    width: 34px;
-    height: 34px;
+  .topbar .brand-end {
+    display: flex;
   }
 
-  .topbar .mobile-menu,
+  .topbar .brand-end .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    font-size: 15px;
+  }
+
+  .topbar-brand .brand-mark,
   .topbar .lang-switch,
   .topbar .theme-switch,
-  .topbar .user-btn > svg {
+  .topbar .user-menu {
     display: none;
   }
 
@@ -3274,17 +3281,9 @@ a.btn:hover {
     gap: 8px;
   }
 
-  .topbar .icon-btn,
-  .topbar .user-btn {
+  .topbar .icon-btn {
     width: 44px;
     height: 44px;
-  }
-
-  .topbar .user-btn {
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    background: none;
   }
 
   /* Pastki menyu */
@@ -3318,6 +3317,25 @@ a.btn:hover {
     line-height: 1.2;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .bottombar .user-menu {
+    position: static;
+    display: grid;
+    min-width: 0;
+  }
+
+  .bottombar .bb-item .avatar {
+    border-width: 0;
+    font-size: 13px;
+  }
+
+  /* Profil menyusi tugma ustida, yuqoriga ochiladi */
+  .bottombar .popover.narrow {
+    position: absolute;
+    inset: auto 12px calc(100% + 10px) auto;
+    width: min(290px, calc(100vw - 24px));
+    transform-origin: bottom right;
   }
 
   .bb-item:hover {
@@ -3589,6 +3607,8 @@ a.btn:hover {
 
 .menu-head .avatar {
   display: inline-grid;
+  color: var(--navy);
+  font-size: 17px;
 }
 
 /* ---------------------------------------------------------------- Kun va tun tugmasi */

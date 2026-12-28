@@ -1,61 +1,75 @@
-import { AdminDashboard } from '../../api/types';
-import { useAuth } from '../../auth/AuthContext';
-import { Card, Empty, PageHeader, Query, Stat, Table } from '../../components/ui';
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AdminDashboard, DashboardStats, Debtor } from '../../api/types';
+import { PaymentPreset } from '../../components/PaymentForm';
 import { useGet } from '../../hooks/useApi';
-import { fmtDate, fmtDateTime, fmtMoney, greeting } from '../../utils/format';
+import { CenterCard, DebtCard, RecentCard, TopDebtors, Trends, UpcomingCard } from './dashboard/cards';
+import { DayScene } from './dashboard/DayScene';
+import { DebtorsModal, PaymentModal } from './dashboard/modals';
+import { useText } from './dashboard/text';
+import './dashboard/dashboard.css';
+
+type Open = { kind: 'pay'; preset?: PaymentPreset } | { kind: 'debtors'; groupId?: string } | null;
+
+const REFRESH = { refetchInterval: 120_000 };
 
 export default function AdminDashboardPage() {
-  const { user } = useAuth();
-  const q = useGet<AdminDashboard>('/admin/dashboard');
+  const { x } = useText();
+  const summary = useGet<AdminDashboard>('/admin/dashboard', REFRESH);
+  const stats = useGet<DashboardStats>('/admin/dashboard/stats', REFRESH);
+  const [open, setOpen] = useState<Open>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById('topbar-slot')), []);
+
+  const close = useCallback(() => setOpen(null), []);
+  const pay = useCallback(() => setOpen({ kind: 'pay' }), []);
+  const payDebt = useCallback((d: Debtor) => setOpen({ kind: 'pay', preset: { studentId: d.studentId, groupId: d.groupId, amount: d.debt } }), []);
+  const debtors = useCallback((groupId?: string) => setOpen({ kind: 'debtors', groupId }), []);
+
+  const failed = stats.error ?? summary.error;
   return (
-    <>
-      <PageHeader title={greeting(user?.fullName)} subtitle="O'quv markazining bugungi holati" />
-      <Query q={q}>
-        {(d) => (
-          <>
-            <div className="grid">
-              <Stat label="O'quvchilar" value={d.studentsCount} icon="student" tone="info" />
-              <Stat label="Ustozlar" value={d.teachersCount} icon="teacher" tone="violet" />
-              <Stat label="Guruhlar" value={d.groupsCount} icon="groups" tone="success" />
-              <Stat label="Bugun bo'sh kataklar" value={d.freeSlotsToday} icon="door" tone="warning" />
-            </div>
-            <div className="grid-2">
-              <Card title="Yaqin to'lovlar">
-                {d.upcomingPayments.length === 0 ? (
-                  <Empty>Yaqin to'lov yo'q.</Empty>
-                ) : (
-                  <Table head={['Guruh', 'Sana', 'Qoldi', 'Summa']}>
-                    {d.upcomingPayments.map((p) => (
-                      <tr key={p.groupId}>
-                        <td>{p.groupName}</td>
-                        <td>{fmtDate(`${p.dueDate}T00:00:00+05:00`)}</td>
-                        <td>{p.daysLeft} kun</td>
-                        <td>{fmtMoney(p.amount)}</td>
-                      </tr>
-                    ))}
-                  </Table>
-                )}
-              </Card>
-              <Card title="So'nggi eslatmalar">
-                {d.lastNotices.length === 0 ? (
-                  <Empty>Eslatma yuborilmagan.</Empty>
-                ) : (
-                  <Table head={['Guruh', 'Summa', 'Yuborilgan', 'Qabul qiluvchi']}>
-                    {d.lastNotices.map((n) => (
-                      <tr key={n.id}>
-                        <td>{n.groupName}</td>
-                        <td>{fmtMoney(n.amount)}</td>
-                        <td>{fmtDateTime(n.sentAt)}</td>
-                        <td>{n.recipients}</td>
-                      </tr>
-                    ))}
-                  </Table>
-                )}
-              </Card>
-            </div>
-          </>
+    <div className="dx" data-no-i18n>
+      {slot &&
+        createPortal(
+          <button type="button" className="dx-pay" onClick={pay} data-no-i18n>
+            {x.pay}
+          </button>,
+          slot,
         )}
-      </Query>
-    </>
+      <DayScene groups={stats.data?.groups} onPay={pay} onDebtors={debtors} />
+      <div className="dx-wrap">
+        {failed && (
+          <div className="error-box dx-error" role="alert">
+            <span>{failed.message}</span>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                void stats.refetch();
+                void summary.refetch();
+              }}
+            >
+              {x.retry}
+            </button>
+          </div>
+        )}
+        <div className="dx-cards">
+          {stats.data ? (
+            <>
+              <DebtCard debts={stats.data.debts} onOpen={() => debtors()} />
+              <TopDebtors rows={stats.data.debts.top} onPay={payDebt} />
+              <Trends stats={stats.data} />
+            </>
+          ) : (
+            stats.isLoading && [0, 1, 2].map((i) => <div key={i} className="dx-card dx-skeleton" style={{ height: 410 }} role="status" aria-label={x.loading} />)
+          )}
+          {summary.data && <CenterCard d={summary.data} />}
+          {summary.data && <UpcomingCard d={summary.data} />}
+          {stats.data && <RecentCard rows={stats.data.recentPayments} />}
+        </div>
+      </div>
+      {open?.kind === 'pay' && <PaymentModal preset={open.preset} onClose={close} />}
+      {open?.kind === 'debtors' && <DebtorsModal groupId={open.groupId} onClose={close} onPay={payDebt} />}
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../../api/client';
-import { AdminPayments, AdminStudent } from '../../api/types';
-import { Badge, Button, Card, Field, FormError, Input, PageHeader, Query, Select, Table } from '../../components/ui';
+import { AdminPayments } from '../../api/types';
+import { PaymentForm } from '../../components/PaymentForm';
+import { Badge, Button, Card, FormError, Input, PageHeader, Query, Table } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { fmtDate, fmtDateTime, fmtMoney } from '../../utils/format';
 
@@ -52,85 +53,6 @@ function PlanRow({ g }: { g: AdminPayments['groups'][number] }) {
   );
 }
 
-function RecordForm({ groups }: { groups: AdminPayments['groups'] }) {
-  const students = useGet<AdminStudent[]>('/admin/students?limit=200');
-  const m = useAction((v: Record<string, unknown>) => api.post('/admin/payments', v), ['/admin/payments']);
-  const [done, setDone] = useState(false);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const f = new FormData(form);
-    setDone(false);
-    m.mutate(
-      {
-        studentId: f.get('studentId'),
-        groupId: f.get('groupId'),
-        amount: Number(f.get('amount')),
-        paidAt: f.get('paidAt'),
-        method: f.get('method'),
-        description: f.get('description'),
-      },
-      {
-        onSuccess: () => {
-          setDone(true);
-          form.reset();
-        },
-      },
-    );
-  };
-  return (
-    <Card title="To'lovni yozish">
-      <form className="form" onSubmit={submit}>
-        <div className="form-row">
-          <Field label="O'quvchi" name="studentId" error={m.error}>
-            <Select name="studentId" required defaultValue="">
-              <option value="" disabled>
-                Tanlang
-              </option>
-              {students.data?.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.fullName}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Guruh" name="groupId" error={m.error}>
-            <Select name="groupId" required defaultValue="">
-              <option value="" disabled>
-                Tanlang
-              </option>
-              {groups.map((g) => (
-                <option key={g.groupId} value={g.groupId}>
-                  {g.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
-        <div className="form-row">
-          <Field label="Summa" name="amount" error={m.error}>
-            <Input name="amount" type="number" min={10000} step={1000} required />
-          </Field>
-          <Field label="Sana" name="paidAt" error={m.error}>
-            <Input name="paidAt" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
-          </Field>
-          <Field label="Usul" name="method" error={m.error}>
-            <Input name="method" placeholder="Uzcard •• 8600" required />
-          </Field>
-        </div>
-        <Field label="Izoh" name="description" error={m.error}>
-          <Input name="description" placeholder="Standart to'lov - noyabr" />
-        </Field>
-        <FormError error={m.error} />
-        {done && <div className="success-box">To'lov yozildi.</div>}
-        <Button type="submit" loading={m.isPending}>
-          Yozish
-        </Button>
-      </form>
-    </Card>
-  );
-}
-
 export default function AdminPaymentsPage() {
   const q = useGet<AdminPayments>('/admin/payments');
   return (
@@ -146,7 +68,9 @@ export default function AdminPaymentsPage() {
                 ))}
               </Table>
             </Card>
-            <RecordForm groups={d.groups} />
+            <Card title="To'lovni yozish">
+              <PaymentForm groups={d.groups} />
+            </Card>
             <Card title="Yuborilgan eslatmalar">
               <Table head={['Guruh', 'Summa', 'Sana', 'Yuborilgan', 'Qabul qiluvchi']}>
                 {d.notices.map((n) => (

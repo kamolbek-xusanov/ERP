@@ -425,6 +425,8 @@ export function AppShell({ items }: { items?: NavItem[] }) {
             <Tabs items={nav} path={shownPath} />
           </div>
           <div className="topbar-actions">
+            {/* Sahifa shu joyga o'z asosiy tugmasini qo'yishi mumkin (portal orqali) */}
+            <div className="topbar-slot" id="topbar-slot" />
             <GlobalSearch onNavigate={glide} />
             <LangSwitch />
             <ThemeToggle />

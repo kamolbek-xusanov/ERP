@@ -2660,6 +2660,13 @@ a.btn:hover {
   }
 }
 
+/* Tor telefonda logotip belgisi qoladi, nom tugmalar ostiga kirib ketmasin */
+@media (max-width: 480px) {
+  .topbar .brand-name {
+    display: none;
+  }
+}
+
 @media (max-width: 420px) {
   .topbar-actions {
     gap: 6px;

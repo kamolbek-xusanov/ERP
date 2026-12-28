@@ -19,6 +19,7 @@ export function useResolvedTheme() {
   const [theme, setTheme] = useState<'light' | 'dark'>(read);
   useEffect(() => {
     const on = () => setTheme(read());
+    on(); // birinchi render bilan effekt orasida tema o'zgargan bo'lishi mumkin
     window.addEventListener('eduvia:theme', on);
     return () => window.removeEventListener('eduvia:theme', on);
   }, []);

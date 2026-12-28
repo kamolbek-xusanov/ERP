@@ -339,6 +339,40 @@ export interface AdminDashboard {
   lastNotices: { id: string; groupName: string; amount: number; dueDate: string; sentAt: string; recipients: number }[];
 }
 
+export interface DashboardGroup {
+  id: string;
+  name: string;
+  course: string;
+  teacher: string;
+  members: number;
+  /** Foiz. Hali davomat belgilanmagan bo'lsa null. */
+  attendance: number | null;
+  today: { start: string; end: string; room: string | null }[];
+  debt: number;
+  debtors: number;
+}
+
+export interface Debtor {
+  studentId: string;
+  fullName: string;
+  phone: string | null;
+  groupId: string;
+  groupName: string;
+  charged: number;
+  paid: number;
+  debt: number;
+  oldestDueDate: string;
+  daysLate: number;
+}
+
+export interface DashboardStats {
+  groups: DashboardGroup[];
+  revenue: { month: string; total: number }[];
+  attendance: { week: string; marks: number; rate: number | null }[];
+  recentPayments: { id: string; fullName: string; groupName: string; amount: number; paidAt: string; method: string }[];
+  debts: { students: number; activeStudents: number; total: number; top: Debtor[] };
+}
+
 export interface AdminStudent {
   id: string;
   fullName: string;

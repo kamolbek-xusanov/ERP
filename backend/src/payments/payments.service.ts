@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException, UnprocessableEntityEx
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
 import { diffDays, dueLabel, fieldError, formatMoney, todayKey } from '../common/utils';
-import { Group, GroupMember, Payment, PaymentNotice, PaymentPlan } from '../database/entities';
+import { Group, GroupMember, Payment, PaymentNotice, PaymentPeriod, PaymentPlan } from '../database/entities';
 import { AuditService } from '../audit/audit.module';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PaymentPlanDto, RecordPaymentDto } from './payments.dto';
@@ -27,6 +27,11 @@ export class PaymentsService {
     const result = await this.ds.transaction(async (em) => {
       const members = await em.find(GroupMember, { where: { groupId } });
       if (!members.length) throw new UnprocessableEntityException({ message: "Guruhda o'quvchi yo'q: avval o'quvchi qo'shing." });
+      // Joriy davrning muddati hali kelmagan bo'lsa, bu tuzatish: eski davr almashtiriladi.
+      // Muddati o'tgan bo'lsa, u qarz hisobida qoladi va yangi davr qo'shiladi.
+      const current = await em.findOneBy(PaymentPlan, { groupId });
+      if (current && current.dueDate >= todayKey()) await em.delete(PaymentPeriod, { groupId, dueDate: current.dueDate });
+      await em.upsert(PaymentPeriod, { groupId, dueDate: dto.dueDate, amount: dto.amount }, ['groupId', 'dueDate']);
       await em.upsert(PaymentPlan, { groupId, amount: dto.amount, dueDate: dto.dueDate, updatedAt: new Date() }, ['groupId']);
       const notice = await em.save(
         em.create(PaymentNotice, { groupId, amount: dto.amount, dueDate: dto.dueDate, sentBy: adminId, recipients: members.length }),

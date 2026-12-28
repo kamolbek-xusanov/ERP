@@ -4,7 +4,7 @@ import { DataSource, EntityManager, Repository } from 'typeorm';
 import { DAY_UZ, Day, Role } from '../common/enums';
 import { endTime, fieldError, todayKey } from '../common/utils';
 import { RULES } from '../config/rules';
-import { Group, GroupSchedule, PaymentPlan, Room, User } from '../database/entities';
+import { Group, GroupSchedule, PaymentPeriod, PaymentPlan, Room, User } from '../database/entities';
 
 export interface CreateGroupInput {
   name: string;
@@ -79,6 +79,7 @@ export class ScheduleService {
         })),
       );
       await em.insert(PaymentPlan, { groupId: group.id, amount: input.amount, dueDate: input.dueDate });
+      await em.insert(PaymentPeriod, { groupId: group.id, amount: input.amount, dueDate: input.dueDate });
       return group;
     });
   }

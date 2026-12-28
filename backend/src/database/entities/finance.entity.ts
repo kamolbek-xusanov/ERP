@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, PrimaryGeneratedColumn } from 'typeorm';
 import { Group } from './group.entity';
 import { User } from './user.entity';
 
@@ -27,6 +27,23 @@ export class Payment {
   @Column({ type: 'text' }) method: string;
 
   @Column({ type: 'text', default: '' }) description: string;
+}
+
+/**
+ * Guruh uchun hisoblangan to'lov davri: "shu sanagacha shuncha to'lash kerak".
+ * PaymentPlan faqat joriy davrni saqlaydi, bu jadval esa o'tgan davrlarni ham. Qarz shundan hisoblanadi.
+ */
+@Entity('payment_periods')
+export class PaymentPeriod {
+  @PrimaryColumn({ name: 'group_id', type: 'uuid' }) groupId: string;
+
+  @PrimaryColumn({ name: 'due_date', type: 'date' }) dueDate: string;
+
+  @ManyToOne(() => Group, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'group_id' })
+  group: Group;
+
+  @Column({ type: 'int' }) amount: number;
 }
 
 @Entity('payment_notices')

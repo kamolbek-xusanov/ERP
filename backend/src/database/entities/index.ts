@@ -1,5 +1,5 @@
 import { CareerVideo, Faq, Guide } from './content.entity';
-import { Payment, PaymentNotice } from './finance.entity';
+import { Payment, PaymentNotice, PaymentPeriod } from './finance.entity';
 import { Group, GroupMember, GroupSchedule, PaymentPlan, Room } from './group.entity';
 import { Homework, HomeworkAttachment, StudentHomework, Submission, SubmissionFile } from './homework.entity';
 import { Attendance, ExamResult, Lesson, LessonProgress, LessonRating } from './lesson.entity';
@@ -36,6 +36,7 @@ export const ENTITIES = [
   SubmissionFile,
   Payment,
   PaymentNotice,
+  PaymentPeriod,
   Notification,
   StoredFile,
   CareerVideo,

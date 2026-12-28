@@ -283,6 +283,8 @@ Xatoni ushlaganda `error.message` va `error.fields` ni ishlating.
 - O'quvchini guruhdan chiqarish: `DELETE /admin/students/:id/groups/:groupId` (ma'lumotlar saqlanadi)
 - Foydalanuvchini o'chirmasdan bloklash: `PUT /admin/users/:id/active`
 - To'lov yozish: `POST /admin/payments`
+- Qarzdorlar: `GET /admin/debtors?groupId=`. Qarz = o'quvchi qo'shilgandan keyin muddati o'tgan davrlar summasi - o'sha guruhga to'lagan puli
+- Dashboard statistikasi: `GET /admin/dashboard/stats` (6 oylik tushum, 8 haftalik davomat, qarz, bugungi darslar)
 - Admin uchun karyera video, qo'llanma va FAQ qo'shish/o'chirish: `/admin/content/*`
 - Bildirishnoma: bitta o'qildi qilish va o'qilmaganlar soni
 - Yangi dars, yangi vazifa, topshirilgan ish, imtihon bali uchun avtomatik bildirishnoma

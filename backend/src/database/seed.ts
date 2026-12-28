@@ -20,6 +20,7 @@ import {
   LessonProgress,
   Notification,
   Payment,
+  PaymentPeriod,
   PaymentPlan,
   Room,
   Student,
@@ -99,6 +100,7 @@ async function seed() {
       });
     }
     await em.insert(PaymentPlan, { groupId: group.id, amount, dueDate: due });
+    await em.insert(PaymentPeriod, [30, 0].map((back) => ({ groupId: group.id, amount, dueDate: addDays(due, -back) })));
     return group;
   };
 
@@ -117,7 +119,7 @@ async function seed() {
     { day: Day.SAT, start: '10:00', end: '12:00', room: 'B xona' },
   ], 450000, addDays(today, 25));
 
-  const join = (g: Group, list: User[]) => em.insert(GroupMember, list.map((u) => ({ groupId: g.id, studentId: u.id })));
+  const join = (g: Group, list: User[]) => em.insert(GroupMember, list.map((u) => ({ groupId: g.id, studentId: u.id, joinedAt: new Date(Date.now() - 40 * DAY_MS) })));
   await join(gr1, [bekzod, aziza, sardor, malika]);
   await join(gr2, [aziza, malika, nodira]);
   await join(gr3, [bekzod, javohir, malika]);

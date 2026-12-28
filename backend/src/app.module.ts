@@ -17,6 +17,7 @@ import { HomeworkModule } from './homework/homework.module';
 import { LessonsModule } from './lessons/lessons.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PaymentsModule } from './payments/payments.module';
+import { ReportsModule } from './reports/reports.module';
 import { RewardsModule } from './rewards/rewards.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { StudentModule } from './student/student.module';
@@ -45,6 +46,7 @@ import { UsersModule } from './users/users.module';
     StudentModule,
     TeacherModule,
     AdminModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [

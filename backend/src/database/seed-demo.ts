@@ -14,6 +14,7 @@ import {
   LessonProgress,
   LessonRating,
   Payment,
+  PaymentPeriod,
   PaymentPlan,
   Student,
   StudentHomework,
@@ -136,12 +137,16 @@ export async function seedDemo(em: EntityManager) {
     const start = slotTimes[ti % slotTimes.length];
     const end = `${String(Number(start.slice(0, 2)) + 2).padStart(2, '0')}:00`;
     await em.insert(GroupSchedule, days.map((day) => ({ groupId: group.id, day, startTime: start, endTime: end, roomId: null })));
-    await em.insert(PaymentPlan, { groupId: group.id, amount: 350000 + (ti % 5) * 50000, dueDate: addDays(today, 5 + ((ti * 3) % 25)) });
+    const price = 350000 + (ti % 5) * 50000;
+    const dueDate = addDays(today, 5 + ((ti * 3) % 25));
+    await em.insert(PaymentPlan, { groupId: group.id, amount: price, dueDate });
+    // Uchta davr: ikkitasi o'tgan, bittasi kelayotgan
+    await em.insert(PaymentPeriod, [60, 30, 0].map((back) => ({ groupId: group.id, amount: price, dueDate: addDays(dueDate, -back) })));
 
     const need = target - have.size;
     const students = await createUsers(Role.STUDENT, need, STUDENT_PASSWORD);
     summary.newStudents += students.length;
-    await em.insert(GroupMember, students.map((s) => ({ groupId: group.id, studentId: s.id })));
+    await em.insert(GroupMember, students.map((s) => ({ groupId: group.id, studentId: s.id, joinedAt: new Date(Date.now() - 65 * DAY_MS) })));
 
     // 3) Darslar, vazifalar, davomat, baholar
     const now = Date.now();
@@ -228,11 +233,12 @@ export async function seedDemo(em: EntityManager) {
     for (const part of chunk(progRows)) await em.insert(LessonProgress, part as LessonProgress[]);
     for (const part of chunk(rateRows)) await em.insert(LessonRating, part as LessonRating[]);
 
-    const payers = students.filter(() => rand() < 0.65);
-    if (payers.length) {
+    for (const [back, share] of [[60, 0.97], [30, 0.82]]) {
+      const payers = students.filter(() => rand() < share);
+      if (!payers.length) continue;
       await em.insert(
         Payment,
-        payers.map((s) => ({ studentId: s.id, groupId: group.id, amount: 350000 + (ti % 5) * 50000, paidAt: addDays(today, -(3 + Math.floor(rand() * 25))), method: rand() < 0.5 ? 'Uzcard •• 8600' : 'Humo •• 9860', description: "Standart to'lov" })),
+        payers.map((s) => ({ studentId: s.id, groupId: group.id, amount: price, paidAt: [addDays(dueDate, -back - Math.floor(rand() * 9)), today].sort()[0], method: rand() < 0.5 ? 'Uzcard •• 8600' : 'Humo •• 9860', description: "Standart to'lov" })),
       );
     }
   }

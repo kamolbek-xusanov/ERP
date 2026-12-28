@@ -3233,3 +3233,360 @@ a.btn:hover {
   padding: 24px;
 }
 .offline .card { width: min(440px, 100%); }
+
+/* ---------------------------------------------------------------- Telefon */
+
+.bottombar,
+.drawer-prefs {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --gutter: 14px;
+    --topbar-h: 58px;
+    --bottombar-h: 66px;
+  }
+
+  /* Yuqori panel: logotip, qidiruv, bildirishnoma va profil. Til va mavzu menyuda. */
+  .topbar {
+    padding: 0 7px 0 14px;
+  }
+
+  .topbar .brand-name {
+    display: block;
+    font-size: 20px;
+  }
+
+  .topbar .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .topbar .mobile-menu,
+  .topbar .lang-switch,
+  .topbar .theme-btn,
+  .topbar .user-btn > svg {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .topbar .icon-btn,
+  .topbar .user-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .topbar .user-btn {
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  /* Pastki menyu */
+  .bottombar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--bottombar-h) + var(--safe-bottom));
+    padding: 0 6px var(--safe-bottom);
+    border-top: 1px solid var(--border);
+    background: var(--glass-strong);
+    box-shadow: 0 -8px 26px rgba(16, 33, 63, .1);
+  }
+
+  .bb-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bb-item:hover {
+    text-decoration: none;
+  }
+
+  .bb-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 30px;
+    border-radius: 15px;
+    transition: background .25s, color .25s, transform .25s var(--ease);
+  }
+
+  .bb-item:active .bb-icon {
+    transform: scale(.9);
+  }
+
+  .bb-item.active {
+    color: var(--text);
+    font-weight: 750;
+  }
+
+  .bb-item.active .bb-icon {
+    background: var(--active-bg);
+    color: var(--active-text);
+  }
+
+  .bb-text {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .content,
+  :root[data-scene] .content {
+    padding-bottom: calc(var(--bottombar-h) + 28px + var(--safe-bottom));
+  }
+
+  .popover,
+  .popover.narrow {
+    max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 48px);
+  }
+
+  /* Menyudagi til va mavzu */
+  .drawer-prefs {
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    padding: 16px 6px 0;
+  }
+
+  .prefs-lang {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    background: var(--bg);
+  }
+
+  .prefs-lang button,
+  .prefs-theme {
+    min-height: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .prefs-lang button[aria-pressed='true'] {
+    background: var(--active-bg);
+    color: var(--active-text);
+  }
+
+  .prefs-theme {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid var(--border-strong);
+  }
+
+  /* Qidiruv butun qatorni oladi, filtr va tugmalar ikkitadan turadi */
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .toolbar > * {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .toolbar > :first-child,
+  .toolbar > :last-child:nth-child(even),
+  .toolbar > .error-box {
+    grid-column: 1 / -1;
+  }
+
+  .toolbar > .btn-sm:first-child:nth-last-child(2),
+  .toolbar > .btn-sm:first-child:nth-last-child(2) + .btn-sm {
+    grid-column: auto;
+  }
+
+  .toolbar > .btn-ghost {
+    border: 1px solid var(--border-strong);
+  }
+
+  .form > .btn,
+  .form-actions > .btn {
+    width: 100%;
+  }
+
+  /* Nom chapda, qiymat o'ngda: bitta qator, bitta ma'lumot */
+  .dl {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .dl dt,
+  .dl dd {
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dl dt {
+    padding-right: 18px;
+  }
+
+  .dl dd {
+    text-align: right;
+    text-wrap: balance;
+    font-weight: 600;
+  }
+
+  .dl > :nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  /* Jadval qatori kartochka bo'ladi, yonga surish kerak emas */
+  .is-cards {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .is-cards .table,
+  .is-cards tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .is-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .is-cards tr {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+  }
+
+  .is-cards tr + tr {
+    margin-top: 12px;
+  }
+
+  .is-cards .table tbody tr:hover {
+    background: none;
+  }
+
+  /* Ustun nomi chapda, qiymati o'ngda */
+  .is-cards .table td {
+    display: flow-root;
+    min-width: 0;
+    max-width: none;
+    padding: 0 0 0 98px;
+    border: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .is-cards .table td::before {
+    float: left;
+    width: 94px;
+    margin: 1px 0 0 -98px;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .is-cards .table td code {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .is-cards .table td:nth-child(2)::before { content: var(--c2); }
+  .is-cards .table td:nth-child(3)::before { content: var(--c3); }
+  .is-cards .table td:nth-child(4)::before { content: var(--c4); }
+  .is-cards .table td:nth-child(5)::before { content: var(--c5); }
+  .is-cards .table td:nth-child(6)::before { content: var(--c6); }
+  .is-cards .table td:nth-child(7)::before { content: var(--c7); }
+  .is-cards .table td:nth-child(8)::before { content: var(--c8); }
+  .is-cards .table td:nth-child(9)::before { content: var(--c9); }
+
+  .is-cards .table td:first-child,
+  .is-cards .table td[colspan],
+  .is-cards .table td:has(> .toolbar, > .btn, > form) {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .is-cards .table td:has(> .toolbar, > .btn, > form)::before {
+    float: none;
+    display: block;
+    width: auto;
+    margin: 0 0 4px;
+  }
+
+  .is-cards .table td:first-child {
+    font-size: 16px;
+  }
+
+  .is-cards .table td:empty {
+    display: none;
+  }
+
+  .is-cards .table td > .btn {
+    width: 100%;
+  }
+
+  .is-cards .table .toolbar .input {
+    min-width: 0;
+  }
+
+  .is-cards .table td .meter {
+    margin-left: auto;
+  }
+
+  .table-wrap:not(.is-cards) :is(th, td) {
+    padding-inline: 7px;
+    font-size: 13.5px;
+  }
+
+  .pager {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+}
+
+.menu-head .avatar {
+  display: inline-grid;
+}

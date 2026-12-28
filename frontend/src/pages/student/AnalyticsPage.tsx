@@ -28,7 +28,7 @@ export default function AnalyticsPage() {
             <Card title="Yo'nalishlar bo'yicha progress">
               {d.skills.map((s) => (
                 <div key={s.name}>
-                  <div className="toolbar" style={{ justifyContent: 'space-between', marginBottom: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                     <span>{s.name}</span>
                     <span className="muted">{s.percent}%</span>
                   </div>

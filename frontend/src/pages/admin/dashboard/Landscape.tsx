@@ -106,7 +106,7 @@ export function Landscape({ t, around, cover, gap = 44 }: { t: number; around: s
       if (target && w - target.right > 90) {
         const scale = Math.max(w / 1440, h / 730);
         setPath({ left: target.left - gap, right: target.right + Math.min(84, (w - target.right) / 2), top: ceiling + 66, horizon: h - 250 * scale });
-      } else setPath({ left: w * 0.62, right: Math.min(w * 0.88, (card?.right ?? w) - 60), top: ceiling + 48, horizon: (card?.top ?? h / 2) + 40 });
+      } else setPath({ left: w * (w > 700 ? 0.62 : 0.76), right: Math.min(w * 0.88, (card?.right ?? w) - 60), top: ceiling + 48, horizon: (card?.top ?? h / 2) + 40 });
     };
     measure();
     const ro = new ResizeObserver(measure);

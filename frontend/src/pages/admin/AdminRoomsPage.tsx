@@ -59,7 +59,7 @@ function TimetableView() {
       </div>
       <Query q={q}>
         {(t) => (
-          <Table head={['Xona', ...t.slots]}>
+          <Table wide head={['Xona', ...t.slots]}>
             {t.rooms.map((r) => (
               <tr key={r.id}>
                 <td>

@@ -29,7 +29,7 @@ function Board({ groupId }: { groupId: string }) {
         ) : (
           <Card>
             {rows.length >= 3 && <Podium rows={rows} />}
-            <Table head={["O'rin", 'Ism', 'XP', "O'zgarish"]}>
+            <Table wide head={["O'rin", 'Ism', 'XP', "O'zgarish"]}>
               {rows.map((r) => (
                 <tr key={r.studentId} className={r.isMe ? 'row-me' : ''}>
                   <td>{r.rank}</td>

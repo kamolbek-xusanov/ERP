@@ -26,7 +26,7 @@ function Students({ groupId }: { groupId: string }) {
             Ro'yxatni yuklab olish (CSV)
           </Button>
         </div>
-        <Table head={['O\'rin', 'Ism', 'Login', 'XP', 'Kumush', "O'rtacha ball", 'Qatnashgan', 'Berilgan vazifa', 'Baholangan', 'Kutilmoqda']}>
+        <Table wide head={['O\'rin', 'Ism', 'Login', 'XP', 'Kumush', "O'rtacha ball", 'Qatnashgan', 'Berilgan vazifa', 'Baholangan', 'Kutilmoqda']}>
           {rows.map((r) => (
             <tr key={r.studentId}>
               <td>{r.rank}</td>

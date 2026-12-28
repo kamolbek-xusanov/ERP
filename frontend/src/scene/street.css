@@ -163,3 +163,6 @@
 
 :root[data-sky='day'] .page-header :is(h1, .page-subtitle) { color: #10213F; text-shadow: 0 0 14px rgba(255, 255, 255, .5); }
 :root[data-sky='night'] .page-header :is(h1, .page-subtitle) { color: #FFFFFF; text-shadow: 0 0 14px rgba(11, 18, 48, .6); }
+
+/* Uzoqdagi bulut quyosh ortidan o'tadi, uni to'smaydi */
+.st-cloud.is-far { z-index: -1; }

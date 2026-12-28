@@ -85,8 +85,9 @@ export function Building({ items, selectedId, onSelect, x }: { items: BuildingIt
           {items.map((i) => (
             <GroupWindow key={i.group.id} group={i.group} state={i.state} start={i.start} selected={i.group.id === selectedId} onSelect={onSelect} x={x} />
           ))}
-          {Array.from({ length: total - items.length }, (_, i) => (
-            <span key={i} className="dx-window is-blank" aria-hidden="true">
+          {/* Telefonda qatorda 4 ta oyna: oxirgi qator to'lishi uchun qo'shimcha bezak oynalar */}
+          {Array.from({ length: total - items.length + ((4 - (total % 4)) % 4) }, (_, i) => (
+            <span key={i} className={`dx-window is-blank ${i >= total - items.length ? 'is-phone' : ''}`} aria-hidden="true">
               <Curtains />
             </span>
           ))}

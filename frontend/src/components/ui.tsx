@@ -1,4 +1,5 @@
 import { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, useEffect, useLayoutEffect, useRef } from 'react';
+import { useLang } from '../i18n';
 import { createPortal } from 'react-dom';
 import { ApiError } from '../api/client';
 import { useBlobUrl } from '../hooks/useBlobUrl';
@@ -321,10 +322,16 @@ export function FormError({ error }: { error?: Error | null }) {
   );
 }
 
-export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
+/**
+ * Telefonda har bir qator alohida kartochka bo'ladi: ustun nomi CSS o'zgaruvchisi (--c1, --c2...) orqali qiymat ustida chiqadi.
+ * `wide` jadvallar (xonalar, jurnal, reyting) ustunlarini solishtirish uchun jadval bo'lib qoladi va yonga suriladi.
+ */
+export function Table({ head, wide = false, children }: { head: ReactNode[]; wide?: boolean; children: ReactNode }) {
+  const { t } = useLang();
+  const labels = Object.fromEntries(head.map((h, i) => [`--c${i + 1}`, typeof h === 'string' && h ? JSON.stringify(t(h)) : 'none']));
   return (
-    <div className="table-wrap">
-      <table className="table">
+    <div className={`table-wrap ${wide ? '' : 'is-cards'}`}>
+      <table className="table" style={wide ? undefined : (labels as CSSProperties)}>
         <thead>
           <tr>
             {head.map((h, i) => (

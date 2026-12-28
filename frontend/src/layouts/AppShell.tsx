@@ -97,14 +97,15 @@ function Tabs({ items, path }: { items: NavItem[]; path: string }) {
 
 /* ---------------------------------------------------------------- Mavzu va til */
 
+const switchTheme = (theme: string) => {
+  const next = theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  api.put('/me/settings', { theme: next }).catch(() => undefined);
+};
+
 function ThemeToggle() {
   const theme = useResolvedTheme();
-  const toggle = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    api.put('/me/settings', { theme: next }).catch(() => undefined);
-  };
-  return <IconButton icon={theme === 'dark' ? 'sun' : 'moon'} label={theme === 'dark' ? "Yorug' rejim" : "Qorong'i rejim"} onClick={toggle} />;
+  return <IconButton icon={theme === 'dark' ? 'sun' : 'moon'} label={theme === 'dark' ? "Yorug' rejim" : "Qorong'i rejim"} className="theme-btn" onClick={() => switchTheme(theme)} />;
 }
 
 function LangSwitch() {
@@ -252,11 +253,6 @@ function UserMenu({ onNavigate, onLogout }: { onNavigate: (to: string) => void; 
   const close = useCallback(() => setOpen(false), []);
   useDismiss(box, open, close);
   if (!user) return null;
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    api.put('/me/settings', { theme: next }).catch(() => undefined);
-  };
   const go = (to: string) => {
     setOpen(false);
     onNavigate(to);
@@ -286,7 +282,7 @@ function UserMenu({ onNavigate, onLogout }: { onNavigate: (to: string) => void; 
           <button type="button" role="menuitem" className="menu-item" onClick={() => go(SETTINGS_PATH[user.role])}>
             <Icon name="settings" size={18} /> Sozlamalar
           </button>
-          <button type="button" role="menuitem" className="menu-item" onClick={toggleTheme}>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => switchTheme(theme)}>
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} /> {theme === 'dark' ? 'Yorug\' rejim' : 'Qorong\'i rejim'}
           </button>
           <button type="button" role="menuitem" className="menu-item danger" onClick={onLogout}>
@@ -295,6 +291,51 @@ function UserMenu({ onNavigate, onLogout }: { onNavigate: (to: string) => void; 
         </div>
       )}
     </div>
+  );
+}
+
+/** Telefonda til va mavzu shu yerda turadi, yuqori panelda faqat eng kerakli tugmalar qoladi. */
+function DrawerPrefs() {
+  const { lang, setLang } = useLang();
+  const theme = useResolvedTheme();
+  return (
+    <div className="drawer-prefs">
+      <div className="prefs-lang" role="group" aria-label="Til" data-no-i18n>
+        {LANGS.map((l) => (
+          <button key={l.code} type="button" aria-pressed={l.code === lang} title={l.name} onClick={() => setLang(l.code)}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="prefs-theme" onClick={() => switchTheme(theme)}>
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} />
+        <span>{theme === 'dark' ? "Yorug' rejim" : "Qorong'i rejim"}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Telefonda pastki menyu: bosh barmoq yetadigan joyda 4 ta asosiy bo'lim va to'liq menyu. */
+function BottomBar({ items, path, open, onMenu }: { items: NavItem[]; path: string; open: boolean; onMenu: () => void }) {
+  const current = activeItem(items, path);
+  const tabs = items.filter((i) => i.tab);
+  return (
+    <nav className="bottombar" aria-label="Asosiy bo'limlar">
+      {tabs.map((i) => (
+        <GlideLink key={i.to} to={i.to} className={`bb-item ${current?.to === i.to ? 'active' : ''}`} aria-current={current?.to === i.to ? 'page' : undefined}>
+          <span className="bb-icon">
+            <Icon name={i.icon} size={22} />
+          </span>
+          <span className="bb-text">{i.label}</span>
+        </GlideLink>
+      ))}
+      <button type="button" className={`bb-item ${current && !current.tab ? 'active' : ''}`} aria-expanded={open} onClick={onMenu}>
+        <span className="bb-icon">
+          <Icon name="menu" size={22} />
+        </span>
+        <span className="bb-text">Menyu</span>
+      </button>
+    </nav>
   );
 }
 
@@ -458,6 +499,7 @@ export function AppShell({ items }: { items?: NavItem[] }) {
                 <IconButton icon="close" label="Yopish" onClick={() => setDrawer(false)} />
               </div>
               <NavList items={nav} path={shownPath} onGo={() => setDrawer(false)} extra={bottom} />
+              <DrawerPrefs />
             </aside>
           </>
         )}
@@ -474,6 +516,7 @@ export function AppShell({ items }: { items?: NavItem[] }) {
             </div>
           </main>
         </div>
+        <BottomBar items={nav} path={shownPath} open={drawer} onMenu={() => setDrawer(true)} />
         {help && user && <HelpDialog role={user.role} onClose={() => setHelp(false)} />}
       </div>
     </GlideContext.Provider>

@@ -14,6 +14,7 @@ function Journal({ groupId }: { groupId: string }) {
       {(d) => (
         <Card>
           <Table
+            wide
             head={[
               "O'quvchi",
               ...d.columns.map((c) => (c.kind === 'exam' ? `${c.number}-imtihon` : `${c.title.slice(0, 14)}${c.saved ? ' (qulf)' : ''} ${fmtDate(c.startsAt)}`)),

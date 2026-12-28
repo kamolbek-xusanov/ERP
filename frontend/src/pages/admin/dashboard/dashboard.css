@@ -937,3 +937,50 @@ button.dx-row:hover {
 /* Shom payti osmon rangi tez o'zgaradi, yozuv atrofidagi yengil nur uni doim o'qiladigan qiladi. */
 :root[data-scene='day'] .dx-now > :is(.dx-clock, .dx-say) { text-shadow: 0 0 16px rgba(255, 255, 255, .45); }
 :root[data-scene='night'] .dx-now > :is(.dx-clock, .dx-say) { text-shadow: 0 0 16px rgba(11, 18, 48, .6); }
+
+/* ------------------------------------------------------------ Telefon */
+
+.dx-window.is-phone { display: none; }
+
+@media (max-width: 700px) {
+  .dx-window.is-phone { display: block; }
+  .dx-scene { padding: calc(var(--topbar-h) + var(--safe-top) + 34px) 0 20px; }
+  .dx-now { padding-bottom: 26px; }
+  .dx .dx-clock { font-size: 68px; }
+
+  /* O'ng tomon quyosh va oy uchun bo'sh qoladi */
+  .dx .dx-say { max-width: 66%; min-height: 72px; margin: 8px 0 16px; font-size: 17px; }
+  .dx-back { min-height: 44px; margin: 0 0 16px; border-radius: 22px; }
+  .dx-sun::before, .dx-moon svg { width: 50px; height: 50px; margin: -25px; }
+  .dx-sun::before { box-shadow: 0 0 0 9px color-mix(in srgb, var(--sun) 28%, transparent), 0 0 0 20px color-mix(in srgb, var(--sun) 16%, transparent); }
+
+  .dx-group { padding: 18px; }
+  .dx-group dl { display: grid; grid-template-columns: auto auto 1fr; gap: 8px 24px; margin-top: 16px; }
+  .dx-group footer { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; padding-top: 0; border: 0; }
+  .dx-group footer button { padding: 0 10px; border-radius: 22px; background: var(--dx-tag-bg); color: var(--dx-tag-ink); font-size: 14.5px; }
+  .dx-pay.is-inline { min-height: 52px; margin-top: 14px; border-radius: 26px; font-size: 16px; }
+
+  .dx-sign { font-size: 28px; }
+  .dx-wall { padding: 14px 14px 0; }
+  .dx-windows, .dx-windows.is-dense { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .dx-window, .is-dense .dx-window { height: 62px; }
+  .dx-chip { padding: 2px 6px; }
+  .dx-door { height: 62px; }
+
+  /* Tugma va izoh yuqorida, surgich pastda butun eni bo'yicha */
+  .dx-player { position: relative; display: block; margin-top: -4px; padding: 16px 18px 14px; border-radius: 24px; }
+  .dx-play { position: absolute; left: 16px; top: 16px; width: 48px; height: 48px; }
+  .dx-hint { flex-direction: column; flex-wrap: nowrap; justify-content: center; min-height: 48px; margin-bottom: 6px; padding-left: 62px; font-size: 15px; line-height: 1.3; }
+  .dx-hint small { font-size: 13px; }
+  .dx-ticks span:not(:first-child, :last-child) { display: inline; }
+  .dx-ticks span:nth-child(even) { display: none; }
+
+  .dx-who > span { text-wrap: balance; }
+}
+
+@media (max-width: 380px) {
+  .dx-group footer { gap: 8px; }
+  .dx-group footer button { padding: 0 6px; font-size: 13.5px; }
+  .dx-group dl { gap: 8px 18px; }
+  .dx-group dd { font-size: 18px; }
+}

@@ -1,12 +1,15 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, tokens } from '../api/client';
+import { ApiError, api, tokens } from '../api/client';
 import { Role, User } from '../api/types';
 
 interface AuthState {
   user: User | null;
   loading: boolean;
   login: (login: string, password: string) => Promise<User>;
+  /** Server bilan aloqa yo'q, lekin sessiya saqlanib turibdi. */
+  offline: boolean;
+  reload: () => void;
   logout: () => Promise<void>;
   updateUser: (patch: Partial<User>) => void;
 }
@@ -18,19 +21,29 @@ export const HOME: Record<Role, string> = { STUDENT: '/', TEACHER: '/teacher', A
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(!!tokens.access);
+  const [offline, setOffline] = useState(false);
   const qc = useQueryClient();
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!tokens.access) return;
+    setLoading(true);
+    setOffline(false);
     api
       .get<User>('/me')
       .then(setUser)
-      .catch(() => tokens.clear())
+      .catch((e) => {
+        // Faqat server rad etsa chiqaramiz. Internet uzilishi yoki 429/5xx sessiyani tugatmaydi.
+        const refused = e instanceof ApiError && e.status < 500 && e.status !== 429;
+        if (refused) tokens.clear();
+        else setOffline(true);
+      })
       .finally(() => setLoading(false));
   }, []);
+  useEffect(load, [load]);
 
   useEffect(() => {
     const onExpired = () => {
+      setOffline(false);
       setUser(null);
       qc.clear();
     };
@@ -59,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateUser = useCallback((patch: Partial<User>) => setUser((prev) => (prev ? { ...prev, ...patch } : prev)), []);
 
-  const value = useMemo(() => ({ user, loading, login, logout, updateUser }), [user, loading, login, logout, updateUser]);
+  const value = useMemo(() => ({ user, loading, offline, reload: load, login, logout, updateUser }), [user, loading, offline, load, login, logout, updateUser]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -33,23 +33,25 @@ export class ApiError extends Error {
   }
 }
 
-let refreshing: Promise<boolean> | null = null;
+/** `retry-later`: internet yo'q yoki server band. Sessiya tirik bo'lishi mumkin, shuning uchun u o'chirilmaydi. */
+type Refresh = 'ok' | 'expired' | 'retry-later';
+let refreshing: Promise<Refresh> | null = null;
 
-async function refreshTokens(): Promise<boolean> {
+async function refreshTokens(): Promise<Refresh> {
   const refreshToken = tokens.refresh;
-  if (!refreshToken) return false;
+  if (!refreshToken) return 'expired';
   try {
     const res = await fetch(`${BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
     });
-    if (!res.ok) return false;
+    if (!res.ok) return res.status === 429 || res.status >= 500 ? 'retry-later' : 'expired';
     const data = await res.json();
     tokens.set(data.token, data.refreshToken);
-    return true;
+    return 'ok';
   } catch {
-    return false;
+    return 'retry-later';
   }
 }
 
@@ -69,7 +71,9 @@ async function request(path: string, init: RequestInit = {}, retry = true): Prom
   if (res.status === 401 && !isAuthCall) {
     if (retry) {
       refreshing = refreshing ?? refreshTokens().finally(() => (refreshing = null));
-      if (await refreshing) return request(path, init, false);
+      const result = await refreshing;
+      if (result === 'ok') return request(path, init, false);
+      if (result === 'retry-later') throw new ApiError(503, 'UNAVAILABLE', "Server bilan aloqa yo'q. Birozdan keyin qayta urinib ko'ring.");
     }
     expire();
   }

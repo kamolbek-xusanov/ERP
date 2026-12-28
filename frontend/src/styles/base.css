@@ -3225,3 +3225,11 @@ a.btn:hover {
     max-width: 250px;
   }
 }
+
+.offline {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+}
+.offline .card { width: min(440px, 100%); }

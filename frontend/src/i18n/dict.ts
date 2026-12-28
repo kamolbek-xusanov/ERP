@@ -122,6 +122,10 @@ export const WORDS: [string, string, string][] = [
   ["O'quvchilar statistikasi", "Статистика учеников", "Student statistics"],
   ["Bajarmagan", "Не сделали", "Not done"],
   ["Til", "Язык", "Language"],
+  ["Server bilan aloqa yo'q", "Нет связи с сервером", "Cannot reach the server"],
+  ["Server bilan aloqa yo'q. Birozdan keyin qayta urinib ko'ring.", "Нет связи с сервером. Попробуйте чуть позже.", "Cannot reach the server. Try again shortly."],
+  ["Hisobingizdan chiqmadingiz. Internetni tekshirib, qayta urinib ko'ring.", "Вы не вышли из аккаунта. Проверьте интернет и попробуйте снова.", "You are still signed in. Check your connection and try again."],
+  ["Qayta urinish", "Повторить", "Try again"],
 ];
 
 const MONTHS_UZ = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];

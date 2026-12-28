@@ -67,6 +67,23 @@ describe('Qarzdorlar va statistika', () => {
     expect(body.debts).toMatchObject({ students: 2, total: 1050000 });
   });
 
+  it("har bir guruh o'z a'zolari, qarzi va bugungi darsi bilan chiqadi", async () => {
+    const today = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(Date.now() + 5 * 3600000).getUTCDay()];
+    const other = ['MON', 'TUE', 'WED'].find((d) => d !== today);
+    const teacher = await api.teacher('ustoz.bino');
+    const make = async (name: string, day: string) =>
+      (await api.post('/groups', groupBody(teacher, { name, days: [day], start: '14:00' })).expect(201)).body.id;
+    const withLesson = await make('Bugun darsi bor', today);
+    const without = await make("Bugun darsi yo'q", other);
+
+    const { body } = await api.get('/dashboard/stats').expect(200);
+    const group = (id: string) => body.groups.find((g: { id: string }) => g.id === id);
+    expect(group(groupId)).toMatchObject({ members: 3, debt: 1050000, debtors: 2, attendance: null });
+    expect(group(withLesson)).toMatchObject({ teacher: 'Test Ustoz', members: 0, debt: 0, debtors: 0, today: [{ start: '14:00', end: '16:00' }] });
+    expect(group(without).today).toEqual([]);
+    expect(body.debts.activeStudents).toBe(3);
+  });
+
   it("o'quvchi qarzdorlar ro'yxatini ko'ra olmaydi", async () => {
     await ctx.http().get('/api/v1/admin/debtors').set(bearer(await login(ctx, 'ali.qarz'))).expect(403);
   });

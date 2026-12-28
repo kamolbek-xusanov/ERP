@@ -62,7 +62,7 @@ export class ReportsService {
   async dashboard() {
     const today = todayKey();
     const since = addDays(mondayKey(new Date()), -7 * 7);
-    const [revenue, attendance, lessons, recentPayments, debtors] = await Promise.all([
+    const [revenue, attendance, lessons, recentPayments, debtors, groups, [active]] = await Promise.all([
       this.ds.query(
         `SELECT to_char(m, 'YYYY-MM') AS month, COALESCE(SUM(p.amount), 0)::int AS total
          FROM generate_series(date_trunc('month', $1::date) - interval '5 months', date_trunc('month', $1::date), interval '1 month') m
@@ -96,14 +96,36 @@ export class ReportsService {
          ORDER BY p.paid_at DESC, u.full_name LIMIT 6`,
       ),
       this.debtors(),
+      this.ds.query(
+        `SELECT g.id, g.name, g.course, u.full_name AS teacher,
+                (SELECT COUNT(*)::int FROM group_members m JOIN users s ON s.id = m.student_id AND s.is_active WHERE m.group_id = g.id) AS members,
+                (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE a.present) / NULLIF(COUNT(*), 0))::int
+                 FROM attendance a JOIN lessons l ON l.id = a.lesson_id WHERE l.group_id = g.id) AS attendance,
+                (SELECT COALESCE(json_agg(json_build_object('start', s.start_time, 'end', s.end_time, 'room', r.name) ORDER BY s.start_time), '[]')
+                 FROM group_schedule s LEFT JOIN rooms r ON r.id = s.room_id WHERE s.group_id = g.id AND s.day = $1) AS today
+         FROM groups g JOIN users u ON u.id = g.teacher_id
+         WHERE g.is_active ORDER BY g.created_at, g.name`,
+        [dayOf(new Date())],
+      ),
+      this.ds.query(
+        `SELECT COUNT(DISTINCT m.student_id)::int AS students
+         FROM group_members m JOIN groups g ON g.id = m.group_id AND g.is_active JOIN users u ON u.id = m.student_id AND u.is_active`,
+      ),
     ]);
+    const owed = new Map<string, { debt: number; debtors: number }>();
+    debtors.forEach((d) => {
+      const sum = owed.get(d.groupId) ?? { debt: 0, debtors: 0 };
+      owed.set(d.groupId, { debt: sum.debt + d.debt, debtors: sum.debtors + 1 });
+    });
     return {
+      groups: groups.map((g: { id: string }) => ({ ...g, ...(owed.get(g.id) ?? { debt: 0, debtors: 0 }) })),
       revenue,
       attendance,
       todayLessons: lessons,
       recentPayments,
       debts: {
         students: new Set(debtors.map((d) => d.studentId)).size,
+        activeStudents: active.students,
         total: debtors.reduce((sum, d) => sum + d.debt, 0),
         top: debtors.slice(0, 5),
       },

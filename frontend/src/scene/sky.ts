@@ -1,10 +1,28 @@
 import { DashboardGroup } from '../api/types';
 
 /** Vaqt hamma joyda soatda: 14.5 = 14:30, Toshkent bo'yicha. */
-export const DAY_START = 8;
-export const DAY_END = 22;
-
 export const tashkentHour = (now = Date.now()) => (now / 3_600_000 + 5) % 24;
+
+/** Toshkentda quyosh chiqishi va botishi (NOAA formulasi, xatosi 1-2 daqiqa). Internet kerak emas. */
+export function sunTimes(now = Date.now()) {
+  const local = new Date(now + 5 * 3_600_000);
+  const day = (Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - Date.UTC(local.getUTCFullYear(), 0, 1)) / 86_400_000;
+  const b = ((2 * Math.PI) / 365) * day;
+  const { sin, cos, tan, acos } = Math;
+  const equation = 229.18 * (0.000075 + 0.001868 * cos(b) - 0.032077 * sin(b) - 0.014615 * cos(2 * b) - 0.040849 * sin(2 * b));
+  const tilt = 0.006918 - 0.399912 * cos(b) + 0.070257 * sin(b) - 0.006758 * cos(2 * b) + 0.000907 * sin(2 * b) - 0.002697 * cos(3 * b) + 0.00148 * sin(3 * b);
+  const rad = Math.PI / 180;
+  const lat = 41.31 * rad;
+  const half = acos(cos(90.833 * rad) / (cos(lat) * cos(tilt)) - tan(lat) * tan(tilt)) / rad;
+  const noon = 720 - 4 * 69.28 - equation + 300;
+  return { rise: (noon - 4 * half) / 60, set: (noon + 4 * half) / 60 };
+}
+
+export const { rise: SUNRISE, set: SUNSET } = sunTimes();
+
+/** Surgich quyosh chiqishidan oldin boshlanadi: qishda 06:00, yozda 04:00. */
+export const DAY_START = Math.min(6, 2 * Math.floor((SUNRISE - 0.6) / 2));
+export const DAY_END = 22;
 const hourOf = (hhmm: string) => Number(hhmm.slice(0, 2)) + Number(hhmm.slice(3, 5)) / 60;
 
 export const clockText = (t: number) => {
@@ -21,24 +39,35 @@ const mix = (a: string, b: string, p: number) => {
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * p)).join(' ')})`;
 };
 
-/** Kun davomida osmon, tog', shahar, yer, daraxt va quyosh ranglari. Oralig'i silliq aralashtiriladi. */
-const NIGHT = ['#0B1230', '#2A3263', '#1F2650', '#1A2048', '#10142F', '#0A0D22', '#F4EBD0'];
+/** Kun davomida osmon (tepa, past), tog', shahar, yer, daraxt va quyosh ranglari. Oralig'i silliq aralashtiriladi. */
+const NIGHT = ['#0B1230', '#2A3263', '#1F2650', '#1A2048', '#10142F', '#0A0D22', '#FF7038'];
+const GLOW = ['#2B2A5E', '#7A3F6A', '#40386A', '#342F5E', '#1C1E42', '#131532', '#FF6A3A'];
+const DAWN = ['#FFB07A', '#FFE3C0', '#C99A9E', '#A98394', '#4C5570', '#343D58', '#FF8A3C'];
+const DAY = ['#6FC0F2', '#DDF1FB', '#8FB1CF', '#7FA3C0', '#2F6B73', '#1F4F59', '#FFC22E'];
+const NOON = ['#58B2EE', '#D3ECFA', '#8FB1CF', '#7FA3C0', '#2F6B73', '#1F4F59', '#FFC22E'];
+const DUSK = ['#F79C70', '#FFDCA4', '#CF98A0', '#8A5470', '#40365A', '#2B2645', '#FF6A35'];
 const KEYS: [number, string[]][] = [
   [0, NIGHT],
-  [5.5, NIGHT],
-  [8, ['#FFC48A', '#FFE9CF', '#C99A9E', '#A98394', '#4C5570', '#343D58', '#FF9A3C']],
-  [10.5, ['#6FC0F2', '#DDF1FB', '#8FB1CF', '#7FA3C0', '#2F6B73', '#1F4F59', '#FFC22E']],
-  [15, ['#58B2EE', '#D3ECFA', '#8FB1CF', '#7FA3C0', '#2F6B73', '#1F4F59', '#FFC22E']],
-  [17.3, ['#F28A5E', '#FFD79A', '#B06A78', '#8A5470', '#40365A', '#2B2645', '#FF7038']],
-  [19.3, ['#141D45', '#4A4A80', '#2C3262', '#262C5A', '#151A3A', '#0D112A', '#F4EBD0']],
-  [22, NIGHT],
+  [SUNRISE - 1.4, NIGHT],
+  [SUNRISE - 0.3, GLOW],
+  [SUNRISE, DAWN],
+  [SUNRISE + 2, DAY],
+  [SUNSET - 2, NOON],
+  [SUNSET - 0.5, DUSK],
+  [SUNSET, DUSK],
+  [SUNSET + 0.3, GLOW],
+  [SUNSET + 2, NIGHT],
   [24, NIGHT],
 ];
 
-export const isDark = (t: number) => t > 18.3 || t < 6.4;
+/** Tashqarida qorong'imi: sahna ustidagi yozuv rangi va avtomatik mavzu shunga qaraydi. */
+export const isDark = (t: number) => t > SUNSET + 0.13 || t < SUNRISE - 0.13;
 
-/** Osmon rangi olinadigan soat. Mavzu soatga mos kelmasa ham osmon mavzuga yarashadi: tunda yorug' rejim shom, kunduzi qorong'i rejim tun bo'ladi. */
-export const skyHour = (t: number, dark: boolean) => (dark ? (isDark(t) ? t : 21) : isDark(t) ? (t < 12 ? 8 : 17.3) : t);
+/** Yo'l nuqtasi: x chapdan o'ngga, h balandlik (ikkalasi 0..1). Ufqdan tik ko'tariladi, tepada uzoqroq turadi. */
+export const onArc = (u: number) => {
+  const s = Math.sin(Math.PI * u);
+  return { x: (1 - Math.cos(Math.PI * clamp(u))) / 2, h: Math.sign(s) * Math.abs(s) ** 0.6 };
+};
 
 export function skyAt(t: number) {
   const next = Math.max(1, KEYS.findIndex(([h]) => h > t));
@@ -46,14 +75,13 @@ export function skyAt(t: number) {
   const [h1, b] = KEYS[next];
   const p = clamp((t - h0) / (h1 - h0));
   const color = (i: number) => mix(a[i], b[i], p);
-  const night = Math.max(clamp((t - 17) / 2.3), clamp((7.4 - t) / 1.6));
-  const stars = Math.max(clamp((t - 18) / 1.5), clamp((7 - t) / 1.5));
-  const u = Math.min(1.1, Math.max(-0.1, (t - DAY_START) / (DAY_END - DAY_START)));
-  const q = 1 - u;
+  const night = Math.max(clamp((t - SUNSET + 0.3) / 1.6), clamp((SUNRISE + 0.4 - t) / 1.4));
+  const stars = Math.max(clamp((t - SUNSET - 0.3) / 1.2), clamp((SUNRISE - 0.3 - t) / 1.1));
+  const moonrise = SUNSET + 0.4;
   return {
-    /** Kunning qancha qismi o'tgani: 0 = 08:00, 1 = 22:00. */
-    progress: u,
-    sun: { x: q * q * 500 + 2 * q * u * 960 + u * u * 1420, y: q * q * 480 - 2 * q * u * 270 + u * u * 480 },
+    /** Quyosh va oy yo'lining qancha qismi o'tgani: 0 = chiqish, 0.5 = eng tepada, 1 = botish. */
+    sun: (t - SUNRISE) / (SUNSET - SUNRISE),
+    moon: ((t < 12 ? t + 24 : t) - moonrise) / (24 + SUNRISE - 0.4 - moonrise),
     vars: {
       '--sky-1': color(0),
       '--sky-2': color(1),

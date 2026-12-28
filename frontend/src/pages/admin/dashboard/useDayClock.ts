@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../../hooks/useUi';
 import { darkAt, initTheme, themeChoice } from '../../../utils/theme';
-import { DAY_END, DAY_START, tashkentHour } from '../../../scene/sky';
+import { DAY_END, DAY_START, isDark, SUNRISE, SUNSET, tashkentHour } from '../../../scene/sky';
 
 /** live: haqiqiy vaqt. free: foydalanuvchi surgan vaqt. moving: animatsiya ketyapti. */
 type Mode = 'live' | 'free' | 'moving';
@@ -65,11 +65,11 @@ export function useDayClock() {
 
   const togglePlay = useCallback(() => {
     if (mode === 'moving') pick(now.current);
-    else if (prefersReducedMotion()) pick([8.5, 10.5, 14.5, 18.5, 21].find((h) => h > now.current + 0.01) ?? 8.5);
+    else if (prefersReducedMotion()) pick([SUNRISE + 0.4, 10.5, 14.5, SUNSET - 0.3, 21].find((h) => h > now.current + 0.01) ?? SUNRISE + 0.4);
     else run(DAY_START, DAY_END, 10_000, () => pick(DAY_END));
   }, [mode, pick, run]);
 
-  // Kirishda kun 08:00 dan hozirgacha tez o'tadi (brauzer sessiyasida bir marta).
+  // Kirishda kun tongdan hozirgacha tez o'tadi (brauzer sessiyasida bir marta).
   useEffect(() => {
     if (introStart() !== null) {
       run(DAY_START, tashkentHour(), 3200, () => {
@@ -86,15 +86,18 @@ export function useDayClock() {
     return () => window.clearInterval(timer);
   }, [mode]);
 
-  /* Mavzu va vaqt alohida: quyosh/oy tugmasi faqat ranglarni almashtiradi, soat joyida qoladi.
-     Foydalanuvchi mavzu tanlamagan bo'lsa, ranglar sahnadagi vaqtga ergashadi. */
+  /* Osmon va mavzu alohida: osmon (data-scene) doim vaqt bilan yuradi, quyosh/oy tugmasi faqat
+     karta va menyularni (data-theme) almashtiradi. Mavzu tanlanmagan bo'lsa, u ham vaqtga ergashadi. */
+  const night = isDark(t);
   const [choice, setChoice] = useState(themeChoice);
   const dark = darkAt(t, choice);
 
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.scene = dark ? 'night' : 'day';
-    root.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.scene = night ? 'night' : 'day';
+  }, [night]);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     window.dispatchEvent(new Event('eduvia:theme'));
   }, [dark, choice]);
 
@@ -112,5 +115,5 @@ export function useDayClock() {
     [],
   );
 
-  return { t, dark, live: mode === 'live', moving: mode === 'moving', pick, togglePlay, backToNow: () => glideTo('now') };
+  return { t, live: mode === 'live', moving: mode === 'moving', pick, togglePlay, backToNow: () => glideTo('now') };
 }

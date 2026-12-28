@@ -23,13 +23,22 @@
 
 .st-layer { transition: transform 1.1s var(--ease); }
 .st-window { fill: var(--glass-pane); opacity: .55; }
-:root[data-theme='dark'] .st-window { fill: #FFC46B; opacity: .85; }
+.is-night .st-window { fill: #FFC46B; opacity: .85; }
 
 .st-ground {
   position: absolute;
   inset: auto 0 0;
   height: 68px;
   background: var(--ground);
+}
+
+.st-stars { opacity: var(--stars); }
+
+/* --u: yo'lning qancha qismi o'tgani, --h: balandlik (0 = ufq, 1 = eng tepa). Tog' ortidan chiqib, ortiga botadi. */
+.st-sun,
+.st-moon {
+  left: calc(44% + var(--u) * 32%);
+  top: calc(108px + (100% - 196px) * (1 - var(--h)));
 }
 
 .st-sun {
@@ -45,10 +54,9 @@
 
 .st-moon {
   position: absolute;
-  left: 58%;
-  top: 86px;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
 }
 
 .st-star {
@@ -69,7 +77,7 @@
   height: 26px;
   border-radius: 26px;
   background: #FFFFFF;
-  opacity: .75;
+  opacity: var(--cloud);
   animation: st-drift 26s ease-in-out infinite alternate;
 }
 .st-cloud::before {
@@ -86,7 +94,6 @@
   left: 76%;
   top: 98px;
   transform: scale(.7);
-  opacity: .6;
   animation: st-drift-far 34s ease-in-out infinite alternate;
 }
 
@@ -100,7 +107,7 @@
   transform-origin: 50% 100%;
   animation: st-arrive .75s var(--ease) both;
 }
-:root[data-theme='dark'] .st-art { filter: brightness(.9); }
+.is-night .st-art { filter: brightness(.9); }
 
 .art-bob { animation: art-bob 3.6s ease-in-out infinite alternate; }
 .art-spin { animation: art-spin 22s linear infinite; }
@@ -113,8 +120,8 @@
 .art-stamp { transform-box: fill-box; transform-origin: center; animation: art-stamp .7s .35s var(--ease) both; }
 .art-chalk { stroke-dasharray: 130; animation: art-chalk 1.8s .3s ease-out both; }
 .art-lamp { fill: #9CC9E8; }
-:root[data-theme='dark'] .art-lamp { fill: #FFD27A; }
-:root[data-theme='dark'] .art-lamp.is-late { fill: #3B4577; }
+.is-night .art-lamp { fill: #FFD27A; }
+.is-night .art-lamp.is-late { fill: #3B4577; }
 
 @keyframes st-breathe { 50% { transform: scale(1.05); } }
 @keyframes st-twinkle { 50% { opacity: .3; } }
@@ -131,6 +138,10 @@
 @keyframes art-stamp { from { opacity: 0; transform: scale(1.9) rotate(-18deg); } }
 @keyframes art-chalk { from { stroke-dashoffset: 130; } }
 
+@media (max-width: 1250px) {
+  /* Uzun sarlavha ustiga chiqmasin */
+  .st-sun, .st-moon { left: calc(59% + var(--u) * 21%); }
+}
 @media (max-width: 900px) {
   .st-art { width: 168px; height: 105px; bottom: 44px; right: 26px; }
 }
@@ -141,7 +152,14 @@
     mask-image: linear-gradient(90deg, transparent 40%, #000 72%);
   }
   /* Tor ekranda osmon jismlari matn ustiga chiqmasin */
-  .st-sun { left: 84% !important; width: 40px; height: 40px; margin: -20px; }
-  .st-moon { left: 80%; width: 38px; height: 38px; }
+  .st-sun, .st-moon { left: calc(77% + var(--u) * 15%); width: 38px; height: 38px; margin: -19px; }
   .st-cloud:not(.is-far), .st-star.is-left { display: none; }
 }
+
+@media (min-width: 900px) {
+  /* Keng ekranda yo'lak past: cho'qqilar tepasi kesilib qolmasin */
+  .st-hills { transform: scaleY(.45); transform-origin: 0 230px; }
+}
+
+:root[data-sky='day'] .page-header :is(h1, .page-subtitle) { color: #10213F; text-shadow: 0 0 14px rgba(255, 255, 255, .5); }
+:root[data-sky='night'] .page-header :is(h1, .page-subtitle) { color: #FFFFFF; text-shadow: 0 0 14px rgba(11, 18, 48, .6); }

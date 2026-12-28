@@ -46,8 +46,8 @@ export default function LoginPage() {
 
   const sky = skyAt(t);
   return (
-    <div className="login" style={sky.vars as CSSProperties}>
-      <Landscape sun={sky.sun} />
+    <div className={`login ${dark ? 'is-night' : ''}`} style={sky.vars as CSSProperties}>
+      <Landscape t={t} around=".login-card" cover=".login-card" gap={84} />
       <div className="login-school" aria-hidden="true">
         <PageArt name="rooms" />
       </div>

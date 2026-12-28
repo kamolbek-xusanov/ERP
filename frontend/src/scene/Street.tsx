@@ -1,7 +1,7 @@
-import { CSSProperties, memo, useEffect, useState } from 'react';
-import { initTheme, themeChoice, useResolvedTheme } from '../utils/theme';
+import { CSSProperties, memo, useEffect, useLayoutEffect, useState } from 'react';
+import { initTheme, themeChoice } from '../utils/theme';
 import { ArtName, PageArt } from './PageArt';
-import { skyAt, tashkentHour } from './sky';
+import { isDark, onArc, skyAt, tashkentHour } from './sky';
 import './street.css';
 
 const STARS = Array.from({ length: 46 }, (_, i) => ({ left: `${(i * 37 + 11) % 100}%`, top: `${(i * 23 + 7) % 68}%`, delay: `${-(i % 7) * 0.6}s`, big: i % 4 === 0 }));
@@ -41,41 +41,53 @@ const layer = (stop: number, step: number): CSSProperties => ({ transform: `tran
 
 /**
  * Sahifa tepasidagi "Eduvia ko'chasi". Har bo'lim ko'chadagi bitta bekat: menyuda bo'lim
- * almashganda manzara suriladi va shu bo'limning buyumi chiqadi. Kunduzi quyosh Toshkent vaqtiga mos turadi.
+ * almashganda manzara suriladi va shu bo'limning buyumi chiqadi. Quyosh va oy Toshkent vaqti bilan yuradi, mavzu ularga ta'sir qilmaydi.
  */
 export function Street({ stop, art }: { stop: number; art: ArtName }) {
-  const dark = useResolvedTheme() === 'dark';
-  const [now, setNow] = useState(() => tashkentHour());
+  const [t, setT] = useState(() => tashkentHour());
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setNow(tashkentHour());
+      setT(tashkentHour());
       if (themeChoice() === 'auto') initTheme();
-    }, 60_000);
+    }, 30_000);
     return () => window.clearInterval(timer);
   }, []);
-  const t = dark ? 21 : Math.min(16.6, Math.max(9, now));
-  const p = (t - 9) / 7.6;
+
+  // Sarlavha osmon ustida turadi, shuning uchun uning rangi mavzuga emas, osmonga qaraydi.
+  const night = isDark(t);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.sky = night ? 'night' : 'day';
+    return () => {
+      delete document.documentElement.dataset.sky;
+    };
+  }, [night]);
+
+  const { sun, moon, vars } = skyAt(t);
+  const place = (u: number) => {
+    const { x, h } = onArc(u);
+    return { '--u': x, '--h': h } as CSSProperties;
+  };
+  const up = (u: number) => u > -0.08 && u < 1.08;
   return (
-    <div className="street" aria-hidden="true" data-no-i18n style={skyAt(t).vars as CSSProperties}>
-      {dark ? (
-        <>
-          {STARS.map((s, i) => (
-            <i key={i} className={`st-star ${s.big ? 'is-big' : ''} ${parseInt(s.left) < 48 ? 'is-left' : ''}`} style={{ left: s.left, top: s.top, animationDelay: s.delay }} />
-          ))}
-          <svg className="st-moon" viewBox="0 0 60 60">
-            <path d="M34 6a25 25 0 1 0 21 37A22 22 0 1 1 34 6z" fill="#F4EBD0" />
-          </svg>
-        </>
-      ) : (
-        <>
-          <i className="st-sun" style={{ left: `${40 + p * 28}%`, top: `${142 - Math.sin(Math.PI * p) * 24}px` }} />
-          <i className="st-cloud" />
-          <i className="st-cloud is-far" />
-        </>
+    <div className={`street ${night ? 'is-night' : ''}`} aria-hidden="true" data-no-i18n style={vars as CSSProperties}>
+      <div className="st-stars">
+        {STARS.map((s, i) => (
+          <i key={i} className={`st-star ${s.big ? 'is-big' : ''} ${parseInt(s.left) < 48 ? 'is-left' : ''}`} style={{ left: s.left, top: s.top, animationDelay: s.delay }} />
+        ))}
+      </div>
+      {up(moon) && (
+        <svg className="st-moon" viewBox="0 0 60 60" style={place(moon)}>
+          <path d="M34 6a25 25 0 1 0 21 37A22 22 0 1 1 34 6z" fill="#F4EBD0" />
+        </svg>
       )}
+      {up(sun) && <i className="st-sun" style={place(sun)} />}
+      <i className="st-cloud" />
+      <i className="st-cloud is-far" />
       <svg className="st-land" viewBox="0 0 1440 230" preserveAspectRatio="xMidYMax slice">
         <g className="st-layer" style={layer(stop, 10)}>
-          <Hills />
+          <g className="st-hills">
+            <Hills />
+          </g>
         </g>
       </svg>
       <svg className="st-land is-town" viewBox="0 0 1440 230" preserveAspectRatio="xMidYMax slice">

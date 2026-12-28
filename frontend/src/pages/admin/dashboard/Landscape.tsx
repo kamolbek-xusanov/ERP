@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
+import { onArc, skyAt } from '../../../scene/sky';
 
 /** Yulduzlar har safar bir xil joyda chiqishi uchun oddiy hisob bilan sochiladi. */
 const STARS = Array.from({ length: 64 }, (_, i) => ({
@@ -30,8 +31,6 @@ const Back = memo(() => (
         <circle key={i} className="dx-star" cx={s.x} cy={s.y} r={s.r} style={{ animationDelay: s.delay }} />
       ))}
     </g>
-    <path className="dx-arc dx-heaven" d="M500 480Q960-270 1420 480" />
-    <path className="dx-heaven" d="M640 92a46 46 0 1 0 40 68a38 38 0 1 1-40-68z" fill="#F4EBD0" opacity="var(--stars)" />
   </>
 ));
 
@@ -64,23 +63,104 @@ const Front = memo(() => (
   </>
 ));
 
-/** Bezak: hamma ma'lumot yonidagi matn va bino ichida ham bor. Ranglar ota elementdagi CSS o'zgaruvchilardan keladi. */
-export function Landscape({ sun }: { sun: { x: number; y: number } }) {
+interface Path {
+  left: number;
+  right: number;
+  top: number;
+  horizon: number;
+}
+
+/** CSS animatsiya (transform) o'lchovga ta'sir qilmasligi uchun offset* bilan hisoblanadi. */
+function boxIn(root: HTMLElement, selector: string) {
+  const el = root.querySelector<HTMLElement>(selector);
+  if (!el) return null;
+  let left = 0;
+  let top = 0;
+  for (let n: HTMLElement | null = el; n && n !== root; n = n.offsetParent as HTMLElement | null) {
+    left += n.offsetLeft;
+    top += n.offsetTop;
+  }
+  return { left, top, right: left + el.offsetWidth };
+}
+
+const SVG = { viewBox: '0 -30 1440 730', preserveAspectRatio: 'xMidYMax slice' };
+
+/**
+ * Osmon, quyosh va oy yo'li, tog' va shahar. Quyosh `around` elementning chap yonida tog' ortidan chiqadi,
+ * ustidan o'tib, o'ng yonida botadi. Tor ekranda yon joy yo'q: u `cover` kartasi ortidan chiqib, ortiga botadi.
+ */
+export function Landscape({ t, around, cover, gap = 44 }: { t: number; around: string; cover: string; gap?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [path, setPath] = useState<Path>();
+
+  useLayoutEffect(() => {
+    const scene = box.current?.parentElement;
+    if (!scene) return;
+    const measure = () => {
+      const w = scene.offsetWidth;
+      const h = scene.offsetHeight;
+      // Panel yopishqoq (sticky): offsetTop sahifa surilganda o'zgaradi, ekrandagi o'rni esa o'zgarmaydi.
+      const ceiling = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+      const target = boxIn(scene, around);
+      const card = boxIn(scene, cover);
+      if (target && w - target.right > 90) {
+        const scale = Math.max(w / 1440, h / 730);
+        setPath({ left: target.left - gap, right: target.right + Math.min(84, (w - target.right) / 2), top: ceiling + 66, horizon: h - 250 * scale });
+      } else setPath({ left: w * 0.62, right: Math.min(w * 0.88, (card?.right ?? w) - 60), top: ceiling + 48, horizon: (card?.top ?? h / 2) + 40 });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(scene);
+    return () => ro.disconnect();
+  }, [around, cover, gap]);
+
+  const at = (u: number) => {
+    const { left, right, top, horizon } = path as Path;
+    const { x, h } = onArc(u);
+    return { x: left + (right - left) * x, y: horizon - h * (horizon - top) };
+  };
+  const move = (u: number) => {
+    const { x, y } = at(u);
+    return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` };
+  };
+  const { sun, moon } = skyAt(t);
+  const up = (u: number) => u > -0.08 && u < 1.08;
+
   return (
-    <svg className="dx-landscape" aria-hidden="true" viewBox="0 -30 1440 730" preserveAspectRatio="xMidYMax slice">
-      <defs>
-        <linearGradient id="dx-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--sky-1)" />
-          <stop offset="1" stopColor="var(--sky-2)" />
-        </linearGradient>
-      </defs>
-      <Back />
-      <g className="dx-heaven" opacity="var(--daylight)" fill="var(--sun)" transform={`translate(${sun.x.toFixed(1)} ${sun.y.toFixed(1)})`}>
-        <circle className="dx-halo" r="84" opacity=".2" />
-        <circle className="dx-halo is-inner" r="62" opacity=".3" />
-        <circle r="42" />
-      </g>
-      <Front />
-    </svg>
+    <div className="dx-landscape" aria-hidden="true" ref={box}>
+      <svg {...SVG}>
+        <defs>
+          <linearGradient id="dx-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--sky-1)" />
+            <stop offset="1" stopColor="var(--sky-2)" />
+          </linearGradient>
+        </defs>
+        <Back />
+      </svg>
+      {path && (
+        <>
+          <svg className="dx-heaven">
+            <path
+              className="dx-arc"
+              d={`M${Array.from({ length: 49 }, (_, i) => {
+                const { x, y } = at(i / 48);
+                return `${x.toFixed(1)} ${y.toFixed(1)}`;
+              }).join('L')}`}
+            />
+          </svg>
+          {up(sun) && <span className="dx-sun" style={move(sun)} />}
+          {up(moon) && (
+            <span className="dx-moon" style={move(moon)}>
+              <svg viewBox="0 0 60 60">
+                <path d="M34 6a25 25 0 1 0 21 37A22 22 0 1 1 34 6z" fill="#F4EBD0" />
+              </svg>
+            </span>
+          )}
+        </>
+      )}
+      <svg {...SVG}>
+        <Front />
+      </svg>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import { DashboardGroup } from '../../../api/types';
 import { useGlide } from '../../../layouts/AppShell';
 import { Building } from './Building';
 import { Landscape } from './Landscape';
-import { clockText, DAY_END, DAY_START, lessonAt, skyAt, skyHour } from '../../../scene/sky';
+import { clockText, DAY_END, DAY_START, lessonAt, skyAt, SUNRISE, SUNSET } from '../../../scene/sky';
 import { Text, useText } from './text';
 import { useDayClock } from './useDayClock';
 
@@ -16,6 +16,10 @@ function sentence(items: { group: DashboardGroup; state: string; start?: string 
   return total ? x.finished(total) : x.noLessons;
 }
 
+const TICKS = Array.from({ length: (DAY_END - DAY_START) / 2 + 1 }, (_, i) => DAY_START + i * 2);
+/** Surgich yo'lagi: tun, tong, kunduz, shom va yana tun ranglari. */
+const TRACK = `linear-gradient(90deg, ${Array.from({ length: 33 }, (_, i) => skyAt(DAY_START + (i / 32) * (DAY_END - DAY_START)).vars['--sky-1']).join(', ')})`;
+
 interface Props {
   groups?: DashboardGroup[];
   onPay: () => void;
@@ -25,12 +29,11 @@ interface Props {
 export function DayScene({ groups, onPay, onDebtors }: Props) {
   const { x, money } = useText();
   const glide = useGlide();
-  const { t, dark, live, moving, pick, togglePlay, backToNow } = useDayClock();
+  const { t, live, moving, pick, togglePlay, backToNow } = useDayClock();
   const [chosen, setChosen] = useState<string>();
   const select = useCallback((id: string) => setChosen(id), []);
 
   const sky = skyAt(t);
-  const colors = skyAt(skyHour(t, dark)).vars;
   const items = useMemo(() => (groups ?? []).map((group) => ({ group, ...lessonAt(group, t) })), [groups, t]);
   // Foydalanuvchi oyna tanlamaguncha karta kunga ergashadi: hozirgi dars, bo'lmasa keyingisi.
   const current =
@@ -41,9 +44,8 @@ export function DayScene({ groups, onPay, onDebtors }: Props) {
   const time = clockText(t);
 
   return (
-    <section className="dx-scene" style={colors as CSSProperties} aria-label={x.center}>
-      <Landscape sun={sky.sun} />
-      <span className="dx-orb" aria-hidden="true" style={{ left: `${48 + sky.progress * 42}%`, top: 225 - Math.sin(Math.min(1, Math.max(0, sky.progress)) * Math.PI) * 95 }} />
+    <section className="dx-scene" style={sky.vars as CSSProperties} aria-label={x.center}>
+      <Landscape t={t} around=".dx-building" cover=".dx-group" />
       <div className="dx-wrap dx-stage">
         <div className="dx-now">
           <p className="dx-clock">{time}</p>
@@ -119,7 +121,10 @@ export function DayScene({ groups, onPay, onDebtors }: Props) {
           </button>
           <div className="dx-track">
             <label>
-              <span>{x.drag}</span>
+              <span className="dx-hint">
+                <span>{x.drag}</span>
+                <small>{x.sunTimes(clockText(SUNRISE), clockText(SUNSET))}</small>
+              </span>
               <input
                 type="range"
                 min={DAY_START * 60}
@@ -127,12 +132,13 @@ export function DayScene({ groups, onPay, onDebtors }: Props) {
                 step={5}
                 value={Math.round(t * 60)}
                 aria-valuetext={time}
+                style={{ '--day': TRACK } as CSSProperties}
                 onChange={(e) => pick(Number(e.target.value) / 60)}
               />
             </label>
             <div className="dx-ticks" aria-hidden="true">
-              {['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'].map((h) => (
-                <span key={h}>{h}</span>
+              {TICKS.map((h) => (
+                <span key={h}>{clockText(h)}</span>
               ))}
             </div>
           </div>

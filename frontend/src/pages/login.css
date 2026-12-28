@@ -65,4 +65,4 @@
   .login-school { left: 50%; bottom: 40px; width: 250px; margin-left: -125px; }
   .login-card { padding: 26px 22px; }
 }
-:root[data-theme='dark'] .login .dx-birds { display: none; }
+.login.is-night .dx-birds { display: none; }

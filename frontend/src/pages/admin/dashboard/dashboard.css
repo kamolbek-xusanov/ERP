@@ -1,6 +1,6 @@
 /* =====================================================================
    Bosh sahifa: "Kun bo'yi Eduvia"
-   Sahna ochiq turganda <html data-scene="day|night"> bo'ladi. U mavzu bilan bir xil turadi.
+   Sahna ochiq turganda <html data-scene="day|night"> bo'ladi. U osmonga qaraydi, mavzuga emas.
    Umumiy ranglar styles/tokens.css da, bu yerda faqat sahnaning o'z ranglari.
    ===================================================================== */
 
@@ -10,10 +10,13 @@
   --dx-navy: var(--navy);
 }
 
-:root[data-theme][data-scene='day'] {
+:root[data-scene='day'] {
   --dx-ink: #10213F;
   --dx-arc: #10213F;
   --dx-sign: #8A2F12;
+}
+
+:root[data-theme='light'][data-scene] {
   --dx-tag-bg: #DCE9FF;
   --dx-tag-ink: #0F4FBF;
   --dx-bar: #1667D9;
@@ -21,10 +24,13 @@
   --dx-face-ink: #5C3600;
 }
 
-:root[data-theme][data-scene='night'] {
+:root[data-scene='night'] {
   --dx-ink: #FFFFFF;
   --dx-arc: #C9D3F5;
   --dx-sign: #FFD08A;
+}
+
+:root[data-theme='dark'][data-scene] {
   --dx-tag-bg: #33406F;
   --dx-tag-ink: #E4EBFF;
   --dx-bar: #7FB2FF;
@@ -69,12 +75,13 @@
 .dx-scene {
   position: relative;
   overflow: hidden;
-  padding: calc(var(--topbar-h) + var(--safe-top) + 74px) 0 26px;
+  padding: calc(var(--topbar-h) + var(--safe-top) + 108px) 0 26px;
   color: var(--dx-ink);
   background: var(--ground);
 }
 
-.dx-landscape {
+.dx-landscape,
+.dx-landscape > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -91,8 +98,6 @@
 }
 
 .dx-star { animation: dx-twinkle 4.2s ease-in-out infinite; }
-.dx-halo { animation: dx-pulse 5s ease-in-out infinite; }
-.dx-halo.is-inner { animation-delay: -1.5s; }
 .dx-cloud { animation: dx-drift 26s ease-in-out infinite alternate; }
 .dx-cloud.is-slow { animation-duration: 34s; animation-direction: alternate-reverse; }
 .dx-tree { animation: dx-sway 7s ease-in-out infinite alternate; }
@@ -120,16 +125,30 @@
   to { transform: translate(860px, -50px); }
 }
 
-/* Tor ekranda keng manzaraning quyoshi kadrga sig'maydi, uning o'rniga shu yuradi. */
-.dx-orb {
-  display: none;
+.dx-sun,
+.dx-moon {
   position: absolute;
-  width: 64px;
-  height: 64px;
-  margin: -32px;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.dx-sun::before,
+.dx-moon svg {
+  content: '';
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  margin: -42px;
+}
+
+.dx-sun::before {
   border-radius: 50%;
   background: var(--sun);
-  box-shadow: 0 0 0 14px color-mix(in srgb, var(--sun) 28%, transparent), 0 0 0 30px color-mix(in srgb, var(--sun) 16%, transparent);
+  box-shadow: 0 0 0 20px color-mix(in srgb, var(--sun) 28%, transparent), 0 0 0 42px color-mix(in srgb, var(--sun) 16%, transparent);
+  animation: dx-pulse 5s ease-in-out infinite;
 }
 
 /* ------------------------------------------------------------ Soat va guruh kartasi */
@@ -138,13 +157,13 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 32px;
+  gap: 88px; /* bu yerdan quyosh chiqadi */
 }
 
 .dx-now {
-  flex: 1 1 380px;
+  flex: 1 1 400px;
   min-width: 0;
-  max-width: 520px;
+  max-width: 470px;
   padding-bottom: 46px;
 }
 
@@ -297,8 +316,9 @@
 /* ------------------------------------------------------------ Bino */
 
 .dx-building {
-  flex: 0 1 660px;
+  flex: 0 1 580px;
   min-width: 0;
+  margin-right: 128px; /* bu yerda quyosh botadi */
 }
 
 .dx-sign {
@@ -462,6 +482,14 @@ button.dx-window:focus-visible {
 .dx-track { flex: 1; min-width: 0; }
 .dx-track label { display: block; font-weight: 700; }
 
+.dx-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+}
+.dx-hint small { font-size: 14px; font-weight: 600; color: #C9D6EE; }
+
 .dx-track input {
   -webkit-appearance: none;
   appearance: none;
@@ -479,7 +507,8 @@ button.dx-window:focus-visible {
 .dx-track input::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 4px;
-  background: #5F7FB5;
+  background: var(--day);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .4);
 }
 
 .dx-track input::-webkit-slider-thumb {
@@ -498,7 +527,8 @@ button.dx-window:focus-visible {
 .dx-track input::-moz-range-track {
   height: 8px;
   border-radius: 4px;
-  background: #5F7FB5;
+  background: var(--day);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .4);
 }
 
 .dx-track input::-moz-range-thumb {
@@ -859,9 +889,10 @@ button.dx-row:hover {
   .dx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 1100px) {
-  .dx-orb { display: block; }
+@media (max-width: 1250px) {
   .dx-heaven { display: none; }
+  .dx-sun::before, .dx-moon svg { width: 60px; height: 60px; margin: -30px; }
+  .dx-sun::before { box-shadow: 0 0 0 12px color-mix(in srgb, var(--sun) 28%, transparent), 0 0 0 26px color-mix(in srgb, var(--sun) 16%, transparent); }
 
   .dx-stage {
     flex-direction: column;
@@ -892,7 +923,7 @@ button.dx-row:hover {
   .dx-group dd { font-size: 20px; }
   .dx-pay.is-inline { width: 100%; }
   .dx-player { gap: 14px; padding: 12px 18px 12px 12px; }
-  .dx-ticks span:nth-child(n + 2):nth-child(-n + 7) { display: none; }
+  .dx-ticks span:not(:first-child, :last-child) { display: none; }
   .dx-filters { grid-template-columns: 1fr; }
 }
 
@@ -902,3 +933,7 @@ button.dx-row:hover {
   .dx *::before,
   .dx *::after { animation: none !important; }
 }
+
+/* Shom payti osmon rangi tez o'zgaradi, yozuv atrofidagi yengil nur uni doim o'qiladigan qiladi. */
+:root[data-scene='day'] .dx-now > :is(.dx-clock, .dx-say) { text-shadow: 0 0 16px rgba(255, 255, 255, .45); }
+:root[data-scene='night'] .dx-now > :is(.dx-clock, .dx-say) { text-shadow: 0 0 16px rgba(11, 18, 48, .6); }

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Dashboard } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
-import { Card, Empty, PageHeader, Progress, Query, Stat } from '../../components/ui';
+import { Card, Empty, PageHeader, Query, Stat } from '../../components/ui';
 import { useGet } from '../../hooks/useApi';
 import { fmtDate, fmtDateTime, greeting } from '../../utils/format';
+import { LevelPath } from './LevelPath';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -14,19 +15,13 @@ export default function DashboardPage() {
       <Query q={q}>
         {(d) => (
           <>
+            <LevelPath d={d} />
             <div className="grid">
               <Stat label="XP" value={d.xp} icon="star" tone="warning" />
               <Stat label="Kumush" value={d.gems} icon="gem" tone="info" />
-              <Stat label="Bosqich" value={d.level} icon="trophy" tone="violet" hint={`Keyingisigacha ${d.levelRemaining} XP`} />
               <Stat label="Kunlik seriya" value={`${d.streak} kun`} icon="flame" tone="danger" />
               <Stat label="Umumiy o'rin" value={`${d.overallRank} / ${d.totalStudents}`} icon="chart" tone="success" />
             </div>
-            <Card title="Bosqich progressi">
-              <Progress value={d.levelPercent} />
-              <p className="muted" style={{ margin: 0 }}>
-                {d.xp - d.levelFrom} / {d.levelTo - d.levelFrom} XP ({d.levelPercent}%)
-              </p>
-            </Card>
             <div className="grid-2">
               <Card title="Guruhlardagi o'rin">
                 {d.groupRanks.length === 0 && <Empty>Guruh yo'q.</Empty>}

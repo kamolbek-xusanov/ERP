@@ -1,0 +1,68 @@
+.login {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding: calc(var(--safe-top) + 24px) max(24px, 9vw) calc(var(--safe-bottom) + 24px);
+  background: var(--ground);
+}
+
+.login .dx-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+.login .dx-arc { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-dasharray: 2 12; stroke-linecap: round; opacity: .5; }
+.login .dx-wing { fill: none; stroke: var(--navy); stroke-width: 2.4; stroke-linecap: round; }
+
+.login-school {
+  position: absolute;
+  z-index: -1;
+  left: 6vw;
+  bottom: 6.5vh;
+  width: min(44vw, 700px);
+}
+.login-school .st-art {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.login-card {
+  width: min(430px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 34px 32px;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  box-shadow: var(--shadow);
+  animation: rise .8s var(--ease) both;
+}
+
+.login-card h1 { font-size: 36px; }
+.login-title { margin: 8px 0 0; color: var(--muted); }
+.login-card .btn { width: 100%; min-height: 50px; }
+
+.login-password { position: relative; display: block; }
+.login-password .input { padding-right: 50px; }
+.login-password .cred-btn { position: absolute; right: 8px; top: 8px; }
+
+@media (max-width: 900px) {
+  .login {
+    align-content: start;
+    align-items: start;
+    justify-items: center;
+    padding: calc(var(--safe-top) + 9vh) 16px 210px;
+  }
+  .login-school { left: 50%; bottom: 40px; width: 250px; margin-left: -125px; }
+  .login-card { padding: 26px 22px; }
+}
+:root[data-theme='dark'] .login .dx-birds { display: none; }

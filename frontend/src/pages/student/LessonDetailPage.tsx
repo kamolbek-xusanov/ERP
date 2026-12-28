@@ -65,12 +65,9 @@ export default function LessonDetailPage() {
         const canSubmit = hw.status === 'not-done' || hw.status === 'returned';
         return (
           <>
-            <PageHeader title={d.lesson.title} actions={d.lesson.isExam ? <Badge tone="warning">Imtihon</Badge> : undefined} />
-            <p className="muted">
-              {fmtDateTime(d.lesson.startsAt)} | {d.lesson.durationMin} daqiqa
-            </p>
-            {d.lesson.description && <p>{d.lesson.description}</p>}
+            <PageHeader title={d.lesson.title} subtitle={<>{fmtDateTime(d.lesson.startsAt)}, <span>{`${d.lesson.durationMin} daqiqa`}</span></>} actions={d.lesson.isExam ? <Badge tone="warning">Imtihon</Badge> : undefined} />
             <Card title="Video">
+              {d.lesson.description && <p>{d.lesson.description}</p>}
               <VideoPlayer url={d.video.url} fileId={d.video.fileId} startPercent={d.progress} onProgress={send} />
               <p className="muted">Ko'rilgan: {d.progress}%</p>
               <Progress value={d.progress} />
@@ -102,8 +99,8 @@ export default function LessonDetailPage() {
                   )}
                 </dl>
               </Card>
-              <RatingGate lessonId={id} assigned={hw.status !== 'not-assigned'} rated={!!d.rating} />
               <Card title="Uyga vazifa">
+                <RatingGate lessonId={id} assigned={hw.status !== 'not-assigned'} rated={!!d.rating} />
                 <p>
                   <Badge>{HW_LABEL[hw.status]}</Badge>
                 </p>

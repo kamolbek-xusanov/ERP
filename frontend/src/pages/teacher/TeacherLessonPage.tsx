@@ -5,7 +5,7 @@ import { TeacherLessonDetail, TeacherSubmission } from '../../api/types';
 import { DownloadLink } from '../../components/DownloadLink';
 import { FileUpload } from '../../components/FileUpload';
 import { VideoPlayer } from '../../components/VideoPlayer';
-import { Badge, Button, Card, Field, FormError, Input, PageHeader, Query, Select, Table, Textarea } from '../../components/ui';
+import { Badge, Button, Card, Field, FormError, Input, PageHeader, Person, Query, Select, Table, Textarea } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { ReviewPanel } from '../../components/ReviewPanel';
 import { fmtDateTime, HW_LABEL } from '../../utils/format';
@@ -156,7 +156,9 @@ function Attendance({ d }: { d: TeacherLessonDetail }) {
       <Table head={["O'quvchi", 'Holat', 'Keldi', 'Ketdi', '']}>
         {d.students.map((s) => (
           <tr key={s.studentId}>
-            <td>{s.name}</td>
+            <td>
+              <Person name={s.name} />
+            </td>
             <td>{s.attended ? <span className="cell-present">Keldi</span> : <span className="cell-absent">Kelmadi</span>}</td>
             <td>{time(s.arrivedAt)}</td>
             <td>{time(s.leftAt)}</td>
@@ -188,7 +190,7 @@ function Ratings({ d }: { d: TeacherLessonDetail }) {
       ) : (
         <>
           <p>
-            <strong style={{ fontSize: 26 }}>{r.average}</strong> / 5 <span className="muted">({r.count} ta baho)</span>
+            <strong style={{ fontSize: 26 }}>{r.average}</strong> / 5 <span className="muted">{`(${r.count} ta baho)`}</span>
           </p>
           <ul className="list">
             {r.items.map((i) => (
@@ -218,8 +220,7 @@ export default function TeacherLessonPage() {
     <Query q={q}>
       {(d) => (
         <>
-          <PageHeader title={d.lesson.title} actions={d.lesson.isExam ? <Link to={`/teacher/exams/${d.lesson.id}`}>Imtihon natijalari</Link> : undefined} />
-          <p className="muted">{fmtDateTime(d.lesson.startsAt)}</p>
+          <PageHeader title={d.lesson.title} subtitle={fmtDateTime(d.lesson.startsAt)} actions={d.lesson.isExam ? <Link className="btn btn-primary" to={`/teacher/exams/${d.lesson.id}`}>Imtihon natijalari</Link> : undefined} />
           <div className="grid-2">
             <InfoForm d={d} />
             <HomeworkForm d={d} />

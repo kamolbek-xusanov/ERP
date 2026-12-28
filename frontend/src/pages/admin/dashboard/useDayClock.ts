@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../../hooks/useUi';
 import { initTheme } from '../../../utils/theme';
-import { DAY_END, DAY_START, isDark, tashkentHour } from './sky';
+import { DAY_END, DAY_START, isDark, tashkentHour } from '../../../scene/sky';
 
 /** live: haqiqiy vaqt. free: foydalanuvchi surgan vaqt. moving: animatsiya ketyapti. */
 type Mode = 'live' | 'free' | 'moving';

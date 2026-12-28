@@ -1,16 +1,25 @@
 import { useEffect, useState } from 'react';
+import { isDark, tashkentHour } from '../scene/sky';
 
 export type ThemeChoice = 'light' | 'dark' | 'system';
 
-export function applyTheme(choice: ThemeChoice) {
-  localStorage.setItem('eduvia:theme', choice);
-  const resolved = choice === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : choice;
-  document.documentElement.dataset.theme = resolved;
+/** Foydalanuvchi o'zi tanlagan mavzu. Tanlamagan bo'lsa bo'sh turadi va sayt Toshkent vaqtiga qaraydi. */
+const KEY = 'eduvia:theme-choice';
+
+export const themeChoice = (): ThemeChoice | 'auto' => (localStorage.getItem(KEY) as ThemeChoice | null) ?? 'auto';
+
+export function initTheme() {
+  const choice = themeChoice();
+  const dark =
+    choice === 'auto' ? isDark(tashkentHour()) : choice === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : choice === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   window.dispatchEvent(new Event('eduvia:theme'));
 }
 
-export function initTheme() {
-  applyTheme((localStorage.getItem('eduvia:theme') as ThemeChoice) ?? 'dark');
+export function applyTheme(choice: ThemeChoice | 'auto') {
+  if (choice === 'auto') localStorage.removeItem(KEY);
+  else localStorage.setItem(KEY, choice);
+  initTheme();
 }
 
 /** Hozirgi (hal qilingan) tema: 'dark' yoki 'light'. Boshqa joyda o'zgarsa, yangilanadi. */

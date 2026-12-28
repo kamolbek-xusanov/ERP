@@ -1,37 +1,16 @@
 /* =====================================================================
    Bosh sahifa: "Kun bo'yi Eduvia"
-   Sahna ochiq turganda <html data-scene="day|night"> bo'ladi. Umumiy ranglar shu yerda
-   almashtiriladi, shuning uchun yuqori panel, menyu va oynalar ham sahnaga moslashadi.
-   Boshqa sahifalarga ta'sir qilmaydi.
+   Sahna ochiq turganda <html data-scene="day|night"> bo'ladi va mavzu ham unga ergashadi.
+   Umumiy ranglar styles/tokens.css da, bu yerda faqat sahnaning o'z ranglari.
    ===================================================================== */
 
 :root[data-theme][data-scene] {
-  --font: Figtree, Onest, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --dx-display: "Bricolage Grotesque", Figtree, Onest, ui-sans-serif, system-ui, sans-serif;
-  --dx-orange: #FFB020;
-  --dx-navy: #10213F;
-  --primary-2: #FFB020;
+  --dx-display: var(--display);
+  --dx-orange: var(--orange);
+  --dx-navy: var(--navy);
 }
 
 :root[data-theme][data-scene='day'] {
-  --bg: #EAF2FB;
-  --glass: rgba(255, 255, 255, .9);
-  --glass-strong: #FFFFFF;
-  --glass-hover: #EAF2FB;
-  --glass-input: rgba(234, 242, 251, .75);
-  --border: #DCE6F3;
-  --border-strong: #B9C9DF;
-  --shadow: 0 14px 36px rgba(16, 33, 63, .14);
-  --text: #10213F;
-  --text-2: #23375A;
-  --muted: #4A5B78;
-  --primary: #1667D9;
-  --primary-soft: #DCE9FF;
-  --on-primary: #FFFFFF;
-  --link: #0F4FBF;
-  --active-bg: #10213F;
-  --active-text: #FFFFFF;
-  --scroll: rgba(16, 33, 63, .3);
   --dx-ink: #10213F;
   --dx-arc: #10213F;
   --dx-sign: #8A2F12;
@@ -43,24 +22,6 @@
 }
 
 :root[data-theme][data-scene='night'] {
-  --bg: #0F1530;
-  --glass: rgba(27, 35, 71, .9);
-  --glass-strong: #1B2347;
-  --glass-hover: #2A3463;
-  --glass-input: rgba(56, 67, 111, .5);
-  --border: #38436F;
-  --border-strong: #56649A;
-  --shadow: 0 14px 36px rgba(4, 7, 22, .45);
-  --text: #F5F7FF;
-  --text-2: #DDE4F8;
-  --muted: #BAC5E6;
-  --primary: #FFC04D;
-  --primary-soft: rgba(255, 176, 32, .18);
-  --on-primary: #10213F;
-  --link: #A9C8FF;
-  --active-bg: #FFB020;
-  --active-text: #10213F;
-  --scroll: rgba(220, 230, 255, .3);
   --dx-ink: #FFFFFF;
   --dx-arc: #C9D3F5;
   --dx-sign: #FFD08A;
@@ -69,34 +30,6 @@
   --dx-bar: #7FB2FF;
   --dx-face-bg: #4A3A1C;
   --dx-face-ink: #FFDFA3;
-}
-
-:root[data-scene] body::before {
-  background: var(--bg);
-  transition: background .6s;
-}
-
-:root[data-scene] body::after {
-  content: none;
-}
-
-:root[data-scene] .brand-mark {
-  background: var(--dx-orange);
-  color: var(--dx-navy);
-  box-shadow: none;
-}
-
-:root[data-scene] .brand-name span { color: inherit; }
-
-:root[data-scene] .avatar {
-  background: var(--dx-orange);
-  color: var(--dx-navy);
-}
-
-:root[data-scene] .btn-primary {
-  background: var(--dx-orange);
-  color: var(--dx-navy);
-  box-shadow: none;
 }
 
 :root[data-scene] .main {

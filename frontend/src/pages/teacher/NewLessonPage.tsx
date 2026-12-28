@@ -20,7 +20,7 @@ export default function NewLessonPage() {
   };
   return (
     <>
-      <PageHeader title="Darsni boshlash" />
+      <PageHeader title="Darsni boshlash" subtitle="Guruhni tanlang va mavzuni yozing" />
       <Query q={groups}>
         {(list) => (
           <Card>

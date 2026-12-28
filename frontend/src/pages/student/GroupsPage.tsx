@@ -8,7 +8,7 @@ export default function GroupsPage() {
   const q = useGet<GroupCard[]>('/student/groups');
   return (
     <>
-      <PageHeader title="Guruhlarim" />
+      <PageHeader title="Guruhlarim" subtitle="Ustoz, jadval va keyingi dars" />
       <Query q={q}>
         {(groups) =>
           groups.length === 0 ? (
@@ -33,9 +33,14 @@ export default function GroupsPage() {
                         : '-'}
                     </dd>
                   </dl>
-                  <p>
-                    <Link to={`/lessons?group=${g.id}`}>Darslar</Link> | <Link to={`/leaderboard?group=${g.id}`}>Reyting</Link>
-                  </p>
+                  <div className="links">
+                    <Link className="btn btn-primary btn-sm" to={`/lessons?group=${g.id}`}>
+                      Darslar
+                    </Link>
+                    <Link className="btn btn-secondary btn-sm" to={`/leaderboard?group=${g.id}`}>
+                      Reyting
+                    </Link>
+                  </div>
                 </Card>
               ))}
             </div>

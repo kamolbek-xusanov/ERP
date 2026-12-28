@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import { AdminGroup, AdminStudent, Room } from '../../api/types';
-import { Button, Card, Empty, Field, FormError, Input, PageHeader, Query, Select, Table } from '../../components/ui';
+import { Button, Card, Empty, Field, FormError, Input, Meter, PageHeader, Query, Select, Table, ToggleButton } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { norm } from '../../hooks/useSearchIndex';
 import { DAY_KEYS, DAY_LABEL, fmtDate, fmtMoney, scheduleText } from '../../utils/format';
@@ -47,7 +47,7 @@ function CreateForm() {
       <form className="form" onSubmit={submit}>
         <div className="form-row">
           <Field label="Guruh nomi" name="name" error={m.error}>
-            <Input name="name" required minLength={3} />
+            <Input name="name" required minLength={3} autoFocus />
           </Field>
           <Field label="Yo'nalish" name="course" error={m.error}>
             <Input name="course" required minLength={3} />
@@ -118,12 +118,21 @@ function CreateForm() {
 export default function AdminGroupsPage() {
   const q = useGet<AdminGroup[]>('/admin/groups');
   const [params] = useSearchParams();
+  const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState(params.get('q') ?? '');
   useEffect(() => setFilter(params.get('q') ?? ''), [params]);
   return (
     <>
-      <PageHeader title="Guruhlar" />
-      <CreateForm />
+      <PageHeader
+        title="Guruhlar"
+        subtitle="Jadval, to'lov rejasi va bo'sh joylar"
+        actions={
+          <ToggleButton open={adding} onToggle={() => setAdding(!adding)}>
+            Guruh ochish
+          </ToggleButton>
+        }
+      />
+      {adding && <CreateForm />}
       <Card title="Guruhlar ro'yxati">
         <div className="toolbar">
           <Input placeholder="Qidirish: guruh, yo'nalish, ustoz" value={filter} onChange={(e) => setFilter(e.target.value)} />
@@ -138,12 +147,12 @@ export default function AdminGroupsPage() {
               {groups.map((g) => (
                 <tr key={g.id}>
                   <td>
-                    {g.name}
+                    <strong>{g.name}</strong>
                     <div className="muted">{g.course}</div>
                   </td>
                   <td>{g.teacher.fullName}</td>
                   <td>
-                    {g.members} / {g.capacity}
+                    <Meter value={g.members} max={g.capacity} />
                   </td>
                   <td>{scheduleText(g.schedule)}</td>
                   <td>{g.plan ? `${fmtMoney(g.plan.amount)}, ${fmtDate(`${g.plan.dueDate}T00:00:00+05:00`)}` : '-'}</td>

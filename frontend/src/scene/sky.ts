@@ -1,4 +1,4 @@
-import { DashboardGroup } from '../../../api/types';
+import { DashboardGroup } from '../api/types';
 
 /** Vaqt hamma joyda soatda: 14.5 = 14:30, Toshkent bo'yicha. */
 export const DAY_START = 8;

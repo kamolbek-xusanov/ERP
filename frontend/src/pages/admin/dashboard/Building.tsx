@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { DashboardGroup } from '../../../api/types';
-import { LessonState } from './sky';
+import { LessonState } from '../../../scene/sky';
 import { Text } from './text';
 
 const INK = '#5A2A12';

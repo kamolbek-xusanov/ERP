@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import { ExamDetail } from '../../api/types';
-import { Badge, Button, Card, FormError, Input, PageHeader, Query, Table } from '../../components/ui';
+import { Badge, Button, Card, FormError, Input, PageHeader, Person, Query, Table } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { EXAM_LABEL, fmtDateTime } from '../../utils/format';
 
@@ -17,16 +17,17 @@ export default function TeacherExamPage() {
     <Query q={q}>
       {(d) => (
         <>
-          <PageHeader title={`${d.exam.number}-imtihon: ${d.exam.title}`} />
-          <p className="muted">
-            {fmtDateTime(d.exam.date)} | Qamrab olingan darslar: {d.exam.coveredLessons}
-          </p>
+          <PageHeader title={`${d.exam.number}-imtihon: ${d.exam.title}`}
+            subtitle={<>{fmtDateTime(d.exam.date)}, <span>Qamrab olingan darslar: {d.exam.coveredLessons}</span></>}
+          />
           <Card>
             <FormError error={m.error} />
             <Table head={["O'quvchi", 'Holat', 'Ball', '']}>
               {d.students.map((s) => (
                 <tr key={s.studentId}>
-                  <td>{s.name}</td>
+                  <td>
+                    <Person name={s.name} />
+                  </td>
                   <td>
                     <Badge tone={tone(s.state)}>{EXAM_LABEL[s.state]}</Badge>
                     {s.state === 'blocked' && s.missingLessons && (

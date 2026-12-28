@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { GroupCard, StudentStat } from '../../api/types';
 import { Credential, downloadCsv } from '../../components/Credentials';
-import { Badge, Button, Card, Empty, PageHeader, Query, Table } from '../../components/ui';
+import { Badge, Button, Card, Empty, PageHeader, Person, Query, Table } from '../../components/ui';
 import { useGet } from '../../hooks/useApi';
 import { scheduleText } from '../../utils/format';
 
@@ -30,7 +30,9 @@ function Students({ groupId }: { groupId: string }) {
           {rows.map((r) => (
             <tr key={r.studentId}>
               <td>{r.rank}</td>
-              <td>{r.name}</td>
+              <td>
+                <Person name={r.name} />
+              </td>
               <td>
                 <Credential value={r.login} />
               </td>
@@ -59,23 +61,21 @@ export default function TeacherGroupsPage() {
   useEffect(() => setOpen(params.get('open')), [params]);
   return (
     <>
-      <PageHeader title="Guruhlarim" />
+      <PageHeader title="Guruhlarim" subtitle="Jadval, o'quvchilar va tekshiriladigan ishlar" />
       <Query q={q}>
         {(groups) =>
           groups.length === 0 ? (
             <Empty>Sizga guruh biriktirilmagan.</Empty>
           ) : (
             groups.map((g) => (
-              <Card key={g.id} title={g.name}>
+              <Card key={g.id} title={g.name} subtitle={g.course}>
                 <dl className="dl">
-                  <dt>Yo'nalish</dt>
-                  <dd>{g.course}</dd>
                   <dt>Jadval</dt>
                   <dd>{scheduleText(g.schedule)}</dd>
                   <dt>O'quvchilar</dt>
                   <dd>{g.members}</dd>
                   <dt>Tekshirish</dt>
-                  <dd>{g.waitingCount ? <Badge tone="warning">{g.waitingCount} ta kutmoqda</Badge> : '0'}</dd>
+                  <dd>{g.waitingCount ? <Badge tone="warning">{`${g.waitingCount} ta kutmoqda`}</Badge> : '0'}</dd>
                 </dl>
                 <div className="toolbar" style={{ marginTop: 16 }}>
                   <Button variant="secondary" onClick={() => setOpen(open === g.id ? null : g.id)}>

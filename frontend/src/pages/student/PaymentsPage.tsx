@@ -8,7 +8,7 @@ export default function PaymentsPage() {
   const q = useGet<StudentPayments>('/student/payments');
   return (
     <>
-      <PageHeader title="To'lovlarim" />
+      <PageHeader title="To'lovlarim" subtitle="Keyingi to'lov sanasi va to'lovlar tarixi" />
       <Query q={q}>
         {(d) => (
           <>

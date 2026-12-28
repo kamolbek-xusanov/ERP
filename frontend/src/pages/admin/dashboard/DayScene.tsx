@@ -3,7 +3,7 @@ import { DashboardGroup } from '../../../api/types';
 import { useGlide } from '../../../layouts/AppShell';
 import { Building } from './Building';
 import { Landscape } from './Landscape';
-import { clockText, DAY_END, DAY_START, lessonAt, skyAt } from './sky';
+import { clockText, DAY_END, DAY_START, lessonAt, skyAt } from '../../../scene/sky';
 import { Text, useText } from './text';
 import { useDayClock } from './useDayClock';
 

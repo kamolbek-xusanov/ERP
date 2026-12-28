@@ -6,7 +6,7 @@ export default function CareerPage() {
   const q = useGet<CareerVideo[]>('/career-videos');
   return (
     <>
-      <PageHeader title="Karyera videolari" />
+      <PageHeader title="Karyera videolari" subtitle="Ish topish va suhbatga tayyorlanish haqida" />
       <Query q={q}>
         {(items) =>
           items.length === 0 ? (
@@ -16,10 +16,10 @@ export default function CareerPage() {
               {items.map((v) => (
                 <Card key={v.id} title={v.title}>
                   <p className="muted">
-                    {v.topic} | {v.durationMin} daqiqa
+                    {v.topic}, <span>{`${v.durationMin} daqiqa`}</span>
                   </p>
                   <p>{v.description}</p>
-                  <a href={v.url} target="_blank" rel="noreferrer">
+                  <a className="btn btn-secondary btn-sm" href={v.url} target="_blank" rel="noreferrer">
                     Videoni ochish
                   </a>
                 </Card>

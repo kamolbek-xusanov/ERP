@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './icons';
 
 /** Qiymatni nusxa olish tugmasi bilan ko'rsatadi. `secret` bo'lsa, ko'z tugmasi bosilguncha yashirin turadi. */
@@ -41,8 +41,13 @@ export interface IssuedCredentials {
  * shuning uchun oyna yopilgach parolni qayta ko'rib bo'lmaydi, faqat yangisini berish mumkin.
  */
 export function IssuedCredentialsBox({ value, onClose }: { value: IssuedCredentials; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Tahrirlash ro'yxat o'rtasidan ochiladi: parol tepada chiqqanini admin ko'rmay qolmasin.
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: 'center' });
+  }, [value]);
   return (
-    <div className="success-box" role="status">
+    <div className="success-box issued" role="status" ref={box}>
       <strong>{value.name}: parolni hozir foydalanuvchiga bering</strong>
       <p>Parol keyin qayta ko'rsatilmaydi. Unutilsa, tahrirlash orqali yangisini bering.</p>
       <div className="toolbar" style={{ marginBottom: 0 }}>

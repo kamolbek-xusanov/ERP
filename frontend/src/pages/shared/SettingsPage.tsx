@@ -4,7 +4,7 @@ import { Settings, User } from '../../api/types';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, Card, Field, FormError, Input, PageHeader, Query, Select } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
-import { applyTheme } from '../../utils/theme';
+import { applyTheme, themeChoice } from '../../utils/theme';
 
 function PasswordForm() {
   const [done, setDone] = useState(false);
@@ -42,10 +42,11 @@ function PasswordForm() {
 function Preferences() {
   const settings = useGet<Settings>('/me/settings');
   const [form, setForm] = useState<Settings | null>(null);
+  const [look, setLook] = useState(themeChoice);
   useEffect(() => {
     if (settings.data) setForm(settings.data);
   }, [settings.data]);
-  const m = useAction((v: Settings) => api.put<Settings>('/me/settings', v), ['/me/settings'], (s) => applyTheme(s.theme));
+  const m = useAction((v: Settings) => api.put<Settings>('/me/settings', v), ['/me/settings'], () => applyTheme(look));
   if (!form) return null;
   const toggle = (key: 'notifyEmail' | 'notifyPush' | 'notifyReminders') => setForm({ ...form, [key]: !form[key] });
   return (
@@ -61,14 +62,15 @@ function Preferences() {
           <input type="checkbox" checked={form.notifyReminders} onChange={() => toggle('notifyReminders')} /> Eslatmalar
         </label>
         <Field label="Mavzu">
-          <Select value={form.theme} onChange={(e) => setForm({ ...form, theme: e.target.value as Settings['theme'] })}>
+          <Select value={look} onChange={(e) => setLook(e.target.value as typeof look)}>
+            <option value="auto">Kun vaqtiga qarab</option>
             <option value="dark">Qorong'i</option>
             <option value="light">Yorug'</option>
             <option value="system">Tizim</option>
           </Select>
         </Field>
         <FormError error={m.error} />
-        <Button onClick={() => m.mutate(form)} loading={m.isPending}>
+        <Button onClick={() => m.mutate(look === 'auto' ? form : { ...form, theme: look })} loading={m.isPending}>
           Saqlash
         </Button>
       </div>
@@ -80,7 +82,7 @@ export default function SettingsPage() {
   const me = useGet<User>('/me');
   return (
     <>
-      <PageHeader title="Sozlamalar" />
+      <PageHeader title="Sozlamalar" subtitle="Parol, bildirishnomalar va sayt ko'rinishi" />
       <Query q={me}>
         {(u) => (
           <Card title="Profil" actions={<Link className="btn btn-secondary btn-sm" to={u.role === 'ADMIN' ? '/admin/profile' : u.role === 'TEACHER' ? '/teacher/profile' : '/profile'}>Suratni o'zgartirish</Link>}>

@@ -55,7 +55,7 @@ function GroupLessonsView({ groupId }: { groupId: string }) {
                     <li key={e.id}>
                       <span>
                         <Link to={`/lessons/${e.id}`}>
-                          {e.number}-imtihon: {e.title}
+                          {`${e.number}-imtihon: ${e.title}`}
                         </Link>{' '}
                         <span className="muted">{fmtDateTime(e.date)}</span>
                         {e.status === 'blocked' && e.missingLessons && (
@@ -63,7 +63,7 @@ function GroupLessonsView({ groupId }: { groupId: string }) {
                         )}
                       </span>
                       <span>
-                        {e.ball !== undefined && <strong>{e.ball} ball </strong>}
+                        {e.ball !== undefined && <strong>{`${e.ball} ball `}</strong>}
                         <Badge tone={examTone(e.status)}>{EXAM_LABEL[e.status]}</Badge>
                       </span>
                     </li>
@@ -118,7 +118,7 @@ function GroupLessonsView({ groupId }: { groupId: string }) {
 export default function LessonsPage() {
   return (
     <>
-      <PageHeader title="Darslar" />
+      <PageHeader title="Darslar" subtitle="Videolar, uyga vazifalar va ballaringiz" />
       <GroupPicker endpoint="/student/groups">{(id) => <GroupLessonsView groupId={id} />}</GroupPicker>
     </>
   );

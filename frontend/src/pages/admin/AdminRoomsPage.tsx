@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../../api/client';
 import { Room, Timetable } from '../../api/types';
-import { Button, Card, Field, FormError, Input, PageHeader, Query, Select, Table } from '../../components/ui';
+import { Button, Card, Field, FormError, Input, PageHeader, Query, Table } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { DAY_KEYS, DAY_LABEL } from '../../utils/format';
 
@@ -42,19 +42,20 @@ function RoomForm({ room, onDone }: { room?: Room; onDone?: () => void }) {
   );
 }
 
+/** Jadval bugungi kundan ochiladi (Toshkent vaqti). */
+const todayKey = () => DAY_KEYS[(new Date(Date.now() + 5 * 3_600_000).getUTCDay() + 6) % 7];
+
 function TimetableView() {
-  const [day, setDay] = useState('MON');
+  const [day, setDay] = useState(todayKey);
   const q = useGet<Timetable>(`/admin/rooms/timetable?day=${day}`);
   return (
     <Card title="Xonalar jadvali">
-      <div className="toolbar">
-        <Select value={day} onChange={(e) => setDay(e.target.value)}>
-          {DAY_KEYS.map((d) => (
-            <option key={d} value={d}>
-              {DAY_LABEL[d]}
-            </option>
-          ))}
-        </Select>
+      <div className="segments" role="group" aria-label="Kunlar">
+        {DAY_KEYS.map((d) => (
+          <button key={d} type="button" className="segment" aria-pressed={d === day} onClick={() => setDay(d)}>
+            {DAY_LABEL[d]}
+          </button>
+        ))}
       </div>
       <Query q={q}>
         {(t) => (
@@ -62,17 +63,17 @@ function TimetableView() {
             {t.rooms.map((r) => (
               <tr key={r.id}>
                 <td>
-                  {r.name} <span className="muted">({r.capacity})</span>
+                  <strong>{r.name}</strong> <span className="muted">({r.capacity})</span>
                 </td>
                 {t.slots.map((s) => (
                   <td key={s}>
                     {r.cells[s] ? (
-                      <span>
-                        {r.cells[s]!.groupName}
-                        <div className="muted">{r.cells[s]!.teacher}</div>
+                      <span className="room-cell is-busy">
+                        <strong>{r.cells[s]!.groupName}</strong>
+                        {r.cells[s]!.teacher}
                       </span>
                     ) : (
-                      <span className="cell-present">bo'sh</span>
+                      <span className="room-cell">bo'sh</span>
                     )}
                   </td>
                 ))}
@@ -90,7 +91,7 @@ export default function AdminRoomsPage() {
   const [edit, setEdit] = useState<string | null>(null);
   return (
     <>
-      <PageHeader title="Xonalar" />
+      <PageHeader title="Xonalar" subtitle="Qaysi xona qachon band, qachon bo'sh" />
       <div className="grid-2">
         <Card title="Xona qo'shish">
           <RoomForm />
@@ -108,7 +109,7 @@ export default function AdminRoomsPage() {
                     ) : (
                       <>
                         <span>
-                          {r.name} <span className="muted">({r.capacity} o'rin)</span>
+                          {r.name} <span className="muted">{`(${r.capacity} o'rin)`}</span>
                         </span>
                         <button type="button" className="link" onClick={() => setEdit(r.id)}>
                           O'zgartirish

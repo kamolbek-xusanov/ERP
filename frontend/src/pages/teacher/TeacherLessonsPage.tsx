@@ -22,7 +22,6 @@ function View({ groupId }: { groupId: string }) {
       <Query q={data}>
         {(d) => (
           <>
-            <p className="muted">Oxirgi imtihondan beri o'tilgan darslar: {d.sinceLastExam}</p>
             {d.exams.length > 0 && (
               <Card title="Imtihonlar">
                 <Table head={['Imtihon', 'Sana', 'Ruxsat berilgan', 'Baholangan']}>
@@ -30,7 +29,7 @@ function View({ groupId }: { groupId: string }) {
                     <tr key={e.id}>
                       <td>
                         <Link to={`/teacher/exams/${e.id}`}>
-                          {e.number}-imtihon: {e.title}
+                          {`${e.number}-imtihon: ${e.title}`}
                         </Link>
                       </td>
                       <td>{fmtDateTime(e.date)}</td>
@@ -45,7 +44,7 @@ function View({ groupId }: { groupId: string }) {
                 </Table>
               </Card>
             )}
-            <Card title="Darslar">
+            <Card title="Darslar" subtitle={`Oxirgi imtihondan beri o'tilgan darslar: ${d.sinceLastExam}`}>
               {d.lessons.length === 0 ? (
                 <Empty>Dars topilmadi.</Empty>
               ) : (
@@ -80,7 +79,15 @@ function View({ groupId }: { groupId: string }) {
 export default function TeacherLessonsPage() {
   return (
     <>
-      <PageHeader title="Darslar" actions={<Link to="/teacher/lessons/new">Dars boshlash</Link>} />
+      <PageHeader
+        title="Darslar"
+        subtitle="Har bir darsda kim qatnashdi va vazifalar qayerda"
+        actions={
+          <Link className="btn btn-primary" to="/teacher/lessons/new">
+            Dars boshlash
+          </Link>
+        }
+      />
       <GroupPicker endpoint="/teacher/groups">{(id) => <View groupId={id} />}</GroupPicker>
     </>
   );

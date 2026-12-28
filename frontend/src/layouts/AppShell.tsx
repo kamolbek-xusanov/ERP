@@ -8,6 +8,8 @@ import { Icon, IconName } from '../components/icons';
 import { Avatar, IconButton, Modal } from '../components/ui';
 import { useAction, useGet } from '../hooks/useApi';
 import { prefersReducedMotion, useDismiss } from '../hooks/useUi';
+import { artFor } from '../scene/PageArt';
+import { Street } from '../scene/Street';
 import { fmtDateTime } from '../utils/format';
 import { applyTheme, useResolvedTheme } from '../utils/theme';
 import { LANGS, useLang } from '../i18n';
@@ -378,6 +380,7 @@ export function AppShell({ items }: { items?: NavItem[] }) {
 
   const shownPath = pending ?? location.pathname;
   const home = nav[0]?.to ?? '/';
+  const stop = Math.max(0, nav.findIndex((i) => i === activeItem(nav, shownPath)));
 
   const doLogout = useCallback(async () => {
     await logout();
@@ -408,6 +411,8 @@ export function AppShell({ items }: { items?: NavItem[] }) {
   return (
     <GlideContext.Provider value={glide}>
       <div className="shell">
+        {/* Admin bosh sahifasining o'z katta sahnasi bor */}
+        {location.pathname !== '/admin' && <Street stop={stop} art={artFor(shownPath)} />}
         <header className="topbar">
           <div className="topbar-brand">
             <IconButton icon="menu" label="Menyuni ochish" className="mobile-menu" aria-expanded={drawer} onClick={() => setDrawer(true)} />

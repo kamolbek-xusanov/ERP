@@ -27,7 +27,7 @@ export default function TeacherDashboardPage() {
                   {d.groups.map((g) => (
                     <li key={g.id}>
                       <Link to={`/teacher/lessons?group=${g.id}`}>{g.name}</Link>
-                      <span className="muted">{g.members} o'quvchi</span>
+                      <span className="muted">{`${g.members} o'quvchi`}</span>
                     </li>
                   ))}
                 </ul>

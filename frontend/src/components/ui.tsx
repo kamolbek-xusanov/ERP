@@ -1,13 +1,15 @@
-import { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, useEffect, useRef } from 'react';
+import { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ApiError } from '../api/client';
 import { useBlobUrl } from '../hooks/useBlobUrl';
 import { Icon, IconName } from './icons';
 
 export const Loader = () => (
-  <div className="loader" role="status" aria-live="polite">
-    <span className="spinner" aria-hidden="true" />
-    Yuklanmoqda...
+  <div className="skeleton" role="status" aria-label="Yuklanmoqda...">
+    <i />
+    <i />
+    <i />
+    <i />
   </div>
 );
 
@@ -40,14 +42,39 @@ export function Query<T>({
   return <>{children(q.data)}</>;
 }
 
-export const PageHeader = ({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) => (
-  <div className="page-header">
-    <div className="page-title">
-      <h1>{title}</h1>
-      {subtitle && <p className="page-subtitle">{subtitle}</p>}
+/** Sarlavha tepadagi manzara (scene/Street) ustida turadi, shuning uchun manzaraga balandligini aytib turadi. */
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      let bottom = el.offsetHeight;
+      for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) bottom += node.offsetTop;
+      document.documentElement.style.setProperty('--band', `${bottom + 46}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="page-header" ref={box}>
+      <div className="page-title">
+        <h1>{title}</h1>
+        {subtitle && <p className="page-subtitle">{subtitle}</p>}
+      </div>
+      {actions && <div className="page-actions">{actions}</div>}
     </div>
-    {actions && <div className="page-actions">{actions}</div>}
-  </div>
+  );
+}
+
+/** Sahifa sarlavhasidagi asosiy tugma: qo'shish formasini ochadi va yopadi. */
+export const ToggleButton = ({ open, onToggle, children }: { open: boolean; onToggle: () => void; children: ReactNode }) => (
+  <Button variant={open ? 'secondary' : 'primary'} aria-expanded={open} onClick={onToggle}>
+    <Icon name={open ? 'close' : 'plus'} size={18} />
+    <span>{open ? 'Formani yopish' : children}</span>
+  </Button>
 );
 
 export const Card = ({
@@ -176,6 +203,52 @@ export function Avatar({ name, fileId, size = 38, className = '' }: { name?: str
   );
 }
 
+const FACES = ['#FFD07A', '#A9D3F5', '#F3B79D', '#A8DDC3', '#CDBDF5'];
+
+/** Jadval va ro'yxatlarda ism: birinchi harfi rangli doirada. Rang ismga bog'liq, o'rniga emas. */
+export function Person({ name, note, children }: { name: string; note?: ReactNode; children?: ReactNode }) {
+  const color = FACES[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % FACES.length];
+  return (
+    <span className="person">
+      <i style={{ '--face': color } as CSSProperties} aria-hidden="true" data-no-i18n>
+        {name.trim()[0]?.toUpperCase()}
+      </i>
+      <span>
+        {name} {children}
+        {note && <small>{note}</small>}
+      </span>
+    </span>
+  );
+}
+
+/** "8 / 15" va uning ostida to'lganlik chizig'i. */
+export const Meter = ({ value, max }: { value: number; max: number }) => (
+  <span className="nowrap">
+    {value} / {max}
+    <span className={`meter ${value >= max ? 'is-full' : ''}`} aria-hidden="true">
+      <i style={{ width: `${Math.min(100, max ? (value / max) * 100 : 0)}%` }} />
+    </span>
+  </span>
+);
+
+/** Oddiy ustunli diagramma: qiymat ustun tepasida yozilgani uchun alohida jadval kerak emas. */
+export function Bars({ items }: { items: { label: string; value: number }[] }) {
+  const max = Math.max(...items.map((i) => i.value), 0);
+  return (
+    <ul className="bars">
+      {items.map((i, n) => (
+        <li key={i.label} className={i.value ? '' : 'is-empty'}>
+          <span className="bars-plot">
+            <b>{i.value}</b>
+            <i style={{ height: `${max ? (i.value / max) * 82 : 0}%`, animationDelay: `${n * 0.04}s` }} aria-hidden="true" />
+          </span>
+          <span>{i.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   // onClose har renderda yangi funksiya bo'lishi mumkin; effekt faqat bir marta ishlashi kerak,
@@ -272,7 +345,7 @@ export function Pager({ page, onPage, hasNext }: { page: number; onPage: (p: num
       <Button variant="secondary" className="btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
         <Icon name="arrowLeft" size={16} /> Oldingi
       </Button>
-      <span className="pager-info">{page}-sahifa</span>
+      <span className="pager-info">{`${page}-sahifa`}</span>
       <Button variant="secondary" className="btn-sm" disabled={!hasNext} onClick={() => onPage(page + 1)}>
         Keyingi <Icon name="arrowRight" size={16} />
       </Button>

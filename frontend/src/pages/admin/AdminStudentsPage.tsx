@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/client';
 import { AdminGroup, AdminStudent } from '../../api/types';
 import { Credential, IssuedCredentials, IssuedCredentialsBox, downloadCsv } from '../../components/Credentials';
-import { Badge, Button, Card, Empty, Field, FormError, Input, PageHeader, Pager, Query, Select, Table } from '../../components/ui';
+import { Badge, Button, Card, Empty, Field, FormError, Input, PageHeader, Pager, Person, Query, Select, Table, ToggleButton } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { AccountForm } from './AccountForm';
 
@@ -40,7 +40,7 @@ function CreateForm({ groups, onIssued }: { groups: AdminGroup[]; onIssued: (v: 
       <form className="form" onSubmit={submit}>
         <div className="form-row">
           <Field label="Ism va familiya" name="fullName" error={m.error}>
-            <Input name="fullName" required />
+            <Input name="fullName" required autoFocus />
           </Field>
           <Field label="Telefon" name="phone" error={m.error}>
             <Input name="phone" placeholder="+998 90 123 45 67" required />
@@ -82,6 +82,7 @@ export default function AdminStudentsPage() {
   const [q, setQ] = useState(params0.get('q') ?? '');
   useEffect(() => setQ(params0.get('q') ?? ''), [params0]);
   const [groupId, setGroupId] = useState('');
+  const [adding, setAdding] = useState(false);
   const [issued, setIssued] = useState<IssuedCredentials | null>(null);
   const [account, setAccount] = useState<AdminStudent | null>(null);
   const [enrol, setEnrol] = useState<{ student: AdminStudent; groupId: string } | null>(null);
@@ -98,8 +99,16 @@ export default function AdminStudentsPage() {
 
   return (
     <>
-      <PageHeader title="O'quvchilar" />
-      <Query q={groups}>{(g) => <CreateForm groups={g} onIssued={setIssued} />}</Query>
+      <PageHeader
+        title="O'quvchilar"
+        subtitle="Yangi o'quvchi qo'shing, guruhga biriktiring, loginini bering"
+        actions={
+          <ToggleButton open={adding} onToggle={() => setAdding(!adding)}>
+            O'quvchi qo'shish
+          </ToggleButton>
+        }
+      />
+      {adding && <Query q={groups}>{(g) => <CreateForm groups={g} onIssued={setIssued} />}</Query>}
       {issued && <IssuedCredentialsBox value={issued} onClose={() => setIssued(null)} />}
       {account && <AccountForm key={account.id} kind="students" id={account.id} name={account.fullName} phone={account.phone} onClose={() => setAccount(null)} onIssued={setIssued} />}
       <Card title="Ro'yxat">
@@ -137,12 +146,14 @@ export default function AdminStudentsPage() {
                 {items.map((s) => (
                   <tr key={s.id}>
                     <td>
-                      {s.fullName} {s.isNew && <Badge tone="info">Yangi</Badge>} {s.isActive === false && <Badge tone="danger">Bloklangan</Badge>}
+                      <Person name={s.fullName}>
+                        {s.isNew && <Badge tone="info">Yangi</Badge>} {s.isActive === false && <Badge tone="danger">Bloklangan</Badge>}
+                      </Person>
                     </td>
                     <td>
                       <Credential value={s.login} />
                     </td>
-                    <td>{s.phone}</td>
+                    <td className="nowrap">{s.phone}</td>
                     <td>
                       {s.groups.map((g) => (
                         <div key={g.id}>

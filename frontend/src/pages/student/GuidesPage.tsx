@@ -7,13 +7,13 @@ export default function GuidesPage() {
   const faqs = useGet<Faq[]>('/faqs');
   return (
     <>
-      <PageHeader title="Qo'llanma" />
+      <PageHeader title="Qo'llanma" subtitle="Platformadan foydalanish va ko'p so'raladigan savollar" />
       <Query q={guides}>
         {(items) =>
           items.map((g) => (
             <Card key={g.id} title={g.title}>
               <p className="muted">
-                {g.category} | {g.readMin} daqiqa
+                {g.category}, <span>{`${g.readMin} daqiqa`}</span>
               </p>
               <p>{g.summary}</p>
               <details>

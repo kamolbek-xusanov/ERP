@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { api } from '../../api/client';
 import { AdminPayments } from '../../api/types';
 import { PaymentForm } from '../../components/PaymentForm';
-import { Badge, Button, Card, FormError, Input, PageHeader, Query, Table } from '../../components/ui';
+import { Badge, Button, Card, Empty, FormError, Input, PageHeader, Query, Table, ToggleButton } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { fmtDate, fmtDateTime, fmtMoney } from '../../utils/format';
 
@@ -20,7 +20,9 @@ function PlanRow({ g }: { g: AdminPayments['groups'][number] }) {
   };
   return (
     <tr>
-      <td>{g.name}</td>
+      <td>
+        <strong>{g.name}</strong>
+      </td>
       <td>{g.members}</td>
       <td>
         {edit ? (
@@ -40,7 +42,7 @@ function PlanRow({ g }: { g: AdminPayments['groups'][number] }) {
         )}
       </td>
       <td>
-        <Badge tone={g.daysLeft < 0 ? 'danger' : g.daysLeft <= 5 ? 'warning' : 'neutral'}>{g.daysLeft} kun</Badge>
+        <Badge tone={g.daysLeft < 0 ? 'danger' : g.daysLeft <= 5 ? 'warning' : 'neutral'}>{`${g.daysLeft} kun`}</Badge>
       </td>
       <td>
         {!edit && (
@@ -55,12 +57,26 @@ function PlanRow({ g }: { g: AdminPayments['groups'][number] }) {
 
 export default function AdminPaymentsPage() {
   const q = useGet<AdminPayments>('/admin/payments');
+  const [adding, setAdding] = useState(false);
   return (
     <>
-      <PageHeader title="To'lovlar" />
+      <PageHeader
+        title="To'lovlar"
+        subtitle="To'lov rejasi, tushgan to'lovlar va eslatmalar"
+        actions={
+          <ToggleButton open={adding} onToggle={() => setAdding(!adding)}>
+            To'lovni yozish
+          </ToggleButton>
+        }
+      />
       <Query q={q}>
         {(d) => (
           <>
+            {adding && (
+              <Card title="To'lovni yozish">
+                <PaymentForm groups={d.groups} />
+              </Card>
+            )}
             <Card title="Guruhlar to'lov rejasi">
               <Table head={['Guruh', "O'quvchilar", "Keyingi to'lov", 'Qoldi', '']}>
                 {d.groups.map((g) => (
@@ -68,10 +84,9 @@ export default function AdminPaymentsPage() {
                 ))}
               </Table>
             </Card>
-            <Card title="To'lovni yozish">
-              <PaymentForm groups={d.groups} />
-            </Card>
             <Card title="Yuborilgan eslatmalar">
+              {d.notices.length === 0 && <Empty>Hali eslatma yuborilmagan.</Empty>}
+              {d.notices.length > 0 && (
               <Table head={['Guruh', 'Summa', 'Sana', 'Yuborilgan', 'Qabul qiluvchi']}>
                 {d.notices.map((n) => (
                   <tr key={n.id}>
@@ -83,6 +98,7 @@ export default function AdminPaymentsPage() {
                   </tr>
                 ))}
               </Table>
+              )}
             </Card>
           </>
         )}

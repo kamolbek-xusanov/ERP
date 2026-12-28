@@ -1,7 +1,7 @@
 import { FormEvent } from 'react';
 import { api } from '../../api/client';
 import { IssuedCredentials } from '../../components/Credentials';
-import { Button, Card, Field, FormError, Input } from '../../components/ui';
+import { Button, Field, FormError, Input, Modal } from '../../components/ui';
 import { useAction } from '../../hooks/useApi';
 
 export function AccountForm({ kind, id, name, phone, onClose, onIssued }: { kind: 'students' | 'teachers'; id: string; name: string; phone?: string | null; onClose: () => void; onIssued: (v: IssuedCredentials) => void }) {
@@ -25,7 +25,8 @@ export function AccountForm({ kind, id, name, phone, onClose, onIssued }: { kind
     m.mutate(body, { onSuccess: () => password && onIssued({ name: fullName || name, login: login || undefined, password }) });
   };
   return (
-    <Card title={`${name}: ma'lumotlarni tahrirlash`} subtitle="Faqat o'zgartirmoqchi bo'lgan maydonlarni to'ldiring.">
+    <Modal title={`${name}: ma'lumotlarni tahrirlash`} onClose={onClose}>
+      <p className="muted">Faqat o'zgartirmoqchi bo'lgan maydonlarni to'ldiring.</p>
       <form className="form" onSubmit={submit}>
         <div className="form-row">
           <Field label="Ism va familiya" name="fullName" error={m.error}>
@@ -53,6 +54,6 @@ export function AccountForm({ kind, id, name, phone, onClose, onIssued }: { kind
           </Button>
         </div>
       </form>
-    </Card>
+    </Modal>
   );
 }

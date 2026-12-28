@@ -1,10 +1,11 @@
 import { JournalData } from '../../api/types';
 import { GroupPicker } from '../../components/GroupPicker';
-import { Card, PageHeader, Query, Table } from '../../components/ui';
+import { Card, PageHeader, Person, Query, Table } from '../../components/ui';
 import { useGet } from '../../hooks/useApi';
 import { fmtDate, EXAM_LABEL } from '../../utils/format';
 
-const CELL = { present: '+', absent: '-', upcoming: '.' } as const;
+const CELL = { present: '✓', absent: '✕', upcoming: '·' } as const;
+const CELL_LABEL = { present: 'Keldi', absent: 'Kelmadi', upcoming: 'Kutilmoqda' } as const;
 
 function Journal({ groupId }: { groupId: string }) {
   const q = useGet<JournalData>(`/teacher/groups/${groupId}/journal`);
@@ -22,11 +23,15 @@ function Journal({ groupId }: { groupId: string }) {
           >
             {d.rows.map((r) => (
               <tr key={r.studentId}>
-                <td>{r.name}</td>
+                <td>
+                  <Person name={r.name} />
+                </td>
                 {d.columns.map((c) =>
                   c.kind === 'lesson' ? (
                     <td key={c.id} className={`cell-${r.cells[c.id]}`}>
-                      {CELL[r.cells[c.id]]}
+                      <span className="mark" role="img" aria-label={CELL_LABEL[r.cells[c.id]]} title={CELL_LABEL[r.cells[c.id]]}>
+                        {CELL[r.cells[c.id]]}
+                      </span>
                     </td>
                   ) : (
                     <td key={`e${c.id}`}>
@@ -50,7 +55,7 @@ function Journal({ groupId }: { groupId: string }) {
 export default function TeacherJournalPage() {
   return (
     <>
-      <PageHeader title="Jurnal" />
+      <PageHeader title="Jurnal" subtitle="Guruh davomati va imtihon natijalari" />
       <GroupPicker endpoint="/teacher/groups">{(id) => <Journal groupId={id} />}</GroupPicker>
     </>
   );

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../../hooks/useUi';
-import { initTheme } from '../../../utils/theme';
-import { DAY_END, DAY_START, isDark, tashkentHour } from '../../../scene/sky';
+import { darkAt, initTheme, themeChoice } from '../../../utils/theme';
+import { DAY_END, DAY_START, tashkentHour } from '../../../scene/sky';
 
 /** live: haqiqiy vaqt. free: foydalanuvchi surgan vaqt. moving: animatsiya ketyapti. */
 type Mode = 'live' | 'free' | 'moving';
@@ -86,33 +86,23 @@ export function useDayClock() {
     return () => window.clearInterval(timer);
   }, [mode]);
 
-  /* Sahna kunduzi yorug', kechqurun qorong'i. Yuqoridagi quyosh/oy tugmasi bosilsa,
-     mavzu shunchaki almashmaydi: quyosh tegishli vaqtga suriladi. */
-  const dark = isDark(t);
-  const sceneDark = useRef(dark);
-  sceneDark.current = dark;
+  /* Mavzu va vaqt alohida: quyosh/oy tugmasi faqat ranglarni almashtiradi, soat joyida qoladi.
+     Foydalanuvchi mavzu tanlamagan bo'lsa, ranglar sahnadagi vaqtga ergashadi. */
+  const [choice, setChoice] = useState(themeChoice);
+  const dark = darkAt(t, choice);
 
-  const paint = useCallback(() => {
-    const root = document.documentElement;
-    root.dataset.scene = sceneDark.current ? 'night' : 'day';
-    root.dataset.theme = sceneDark.current ? 'dark' : 'light';
-    window.dispatchEvent(new Event('eduvia:theme'));
-  }, []);
-
-  useLayoutEffect(paint, [dark, paint]);
-
-  // Layout effekt: sahifadan chiqishda tinglovchi pastdagi initTheme() dan oldin uzilishi shart.
   useLayoutEffect(() => {
-    const onTheme = () => {
-      const wantDark = document.documentElement.dataset.theme !== 'light';
-      if (wantDark === sceneDark.current) return;
-      paint();
-      if (isDark(tashkentHour()) === wantDark) glideTo('now');
-      else glideTo(wantDark ? 20.5 : 12);
-    };
+    const root = document.documentElement;
+    root.dataset.scene = dark ? 'night' : 'day';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    window.dispatchEvent(new Event('eduvia:theme'));
+  }, [dark, choice]);
+
+  useEffect(() => {
+    const onTheme = () => setChoice(themeChoice());
     window.addEventListener('eduvia:theme', onTheme);
     return () => window.removeEventListener('eduvia:theme', onTheme);
-  }, [glideTo, paint]);
+  }, []);
 
   useLayoutEffect(
     () => () => {
@@ -122,5 +112,5 @@ export function useDayClock() {
     [],
   );
 
-  return { t, live: mode === 'live', moving: mode === 'moving', pick, togglePlay, backToNow: () => glideTo('now') };
+  return { t, dark, live: mode === 'live', moving: mode === 'moving', pick, togglePlay, backToNow: () => glideTo('now') };
 }

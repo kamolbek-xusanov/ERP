@@ -8,11 +8,15 @@ const KEY = 'eduvia:theme-choice';
 
 export const themeChoice = (): ThemeChoice | 'auto' => (localStorage.getItem(KEY) as ThemeChoice | null) ?? 'auto';
 
+/** Mavzu qorong'i bo'lishi kerakmi. Soatga faqat foydalanuvchi mavzu tanlamaganda qaraladi. */
+export function darkAt(hour: number, choice = themeChoice()) {
+  if (choice === 'auto') return isDark(hour);
+  if (choice === 'system') return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return choice === 'dark';
+}
+
 export function initTheme() {
-  const choice = themeChoice();
-  const dark =
-    choice === 'auto' ? isDark(tashkentHour()) : choice === 'system' ? window.matchMedia('(prefers-color-scheme: dark)').matches : choice === 'dark';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = darkAt(tashkentHour()) ? 'dark' : 'light';
   window.dispatchEvent(new Event('eduvia:theme'));
 }
 

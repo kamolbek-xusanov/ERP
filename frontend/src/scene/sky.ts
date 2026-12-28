@@ -37,6 +37,9 @@ const KEYS: [number, string[]][] = [
 
 export const isDark = (t: number) => t > 18.3 || t < 6.4;
 
+/** Osmon rangi olinadigan soat. Mavzu soatga mos kelmasa ham osmon mavzuga yarashadi: tunda yorug' rejim shom, kunduzi qorong'i rejim tun bo'ladi. */
+export const skyHour = (t: number, dark: boolean) => (dark ? (isDark(t) ? t : 21) : isDark(t) ? (t < 12 ? 8 : 17.3) : t);
+
 export function skyAt(t: number) {
   const next = Math.max(1, KEYS.findIndex(([h]) => h > t));
   const [h0, a] = KEYS[next - 1];

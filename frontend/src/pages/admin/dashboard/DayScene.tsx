@@ -3,7 +3,7 @@ import { DashboardGroup } from '../../../api/types';
 import { useGlide } from '../../../layouts/AppShell';
 import { Building } from './Building';
 import { Landscape } from './Landscape';
-import { clockText, DAY_END, DAY_START, lessonAt, skyAt } from '../../../scene/sky';
+import { clockText, DAY_END, DAY_START, lessonAt, skyAt, skyHour } from '../../../scene/sky';
 import { Text, useText } from './text';
 import { useDayClock } from './useDayClock';
 
@@ -25,11 +25,12 @@ interface Props {
 export function DayScene({ groups, onPay, onDebtors }: Props) {
   const { x, money } = useText();
   const glide = useGlide();
-  const { t, live, moving, pick, togglePlay, backToNow } = useDayClock();
+  const { t, dark, live, moving, pick, togglePlay, backToNow } = useDayClock();
   const [chosen, setChosen] = useState<string>();
   const select = useCallback((id: string) => setChosen(id), []);
 
   const sky = skyAt(t);
+  const colors = skyAt(skyHour(t, dark)).vars;
   const items = useMemo(() => (groups ?? []).map((group) => ({ group, ...lessonAt(group, t) })), [groups, t]);
   // Foydalanuvchi oyna tanlamaguncha karta kunga ergashadi: hozirgi dars, bo'lmasa keyingisi.
   const current =
@@ -40,7 +41,7 @@ export function DayScene({ groups, onPay, onDebtors }: Props) {
   const time = clockText(t);
 
   return (
-    <section className="dx-scene" style={sky.vars as CSSProperties} aria-label={x.center}>
+    <section className="dx-scene" style={colors as CSSProperties} aria-label={x.center}>
       <Landscape sun={sky.sun} />
       <span className="dx-orb" aria-hidden="true" style={{ left: `${48 + sky.progress * 42}%`, top: 225 - Math.sin(Math.min(1, Math.max(0, sky.progress)) * Math.PI) * 95 }} />
       <div className="dx-wrap dx-stage">

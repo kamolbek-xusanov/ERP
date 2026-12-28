@@ -1,5 +1,7 @@
 # Eduvia
 
+[![CI](https://github.com/kamolbek-xusanov/ERP/actions/workflows/ci.yml/badge.svg)](https://github.com/kamolbek-xusanov/ERP/actions/workflows/ci.yml)
+
 A management system for education centers. Admins run groups, schedules and payments, teachers run lessons and homework, and students follow their own progress.
 
 ![Admin dashboard](docs/screenshots/dashboard.jpg)
@@ -147,6 +149,8 @@ npm run test:e2e         # end-to-end tests on a temporary database
 
 The end-to-end tests cover login, sessions, roles, scheduling conflicts, group capacity, payments and debts.
 
+GitHub Actions runs the builds and all backend tests on every push to `main` and on pull requests.
+
 ## Production build
 
 ```bash
@@ -161,5 +165,5 @@ Set `NODE_ENV=production` and `DB_SYNC=false`. For the frontend, `npm run build`
 ## Known limits
 
 - The failed login counter is kept in memory, so a restart clears it.
-- There is no CI pipeline and no live demo yet.
+- There is no live demo yet.
 - The frontend has no automated tests.

@@ -89,7 +89,7 @@ function GroupLessonsView({ groupId }: { groupId: string }) {
                       <td>
                         <Badge tone={hwTone(l.homework.status)}>{HW_LABEL[l.homework.status]}</Badge>
                         {l.homework.dueAt && l.homework.status !== 'done' && l.homework.status !== 'not-assigned' && (
-                          <div className="muted">{fmtDateTime(l.homework.dueAt)} gacha</div>
+                          <div className="muted">{`${fmtDateTime(l.homework.dueAt)} gacha`}</div>
                         )}
                       </td>
                       <td>

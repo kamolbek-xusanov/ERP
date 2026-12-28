@@ -18,6 +18,10 @@ WORDS.forEach(([uz, ru, en]) => {
 const MONTH_RE = new RegExp(`\\b(${MONTHS_UZ.join('|')})\\b`, 'g');
 const GREET_RE = new RegExp(`^(${Object.keys(GREETINGS).join('|')}),`);
 
+const DAYS: Record<string, [string, string]> = { Du: ['Пн', 'Mon'], Se: ['Вт', 'Tue'], Ch: ['Ср', 'Wed'], Pa: ['Чт', 'Thu'], Ju: ['Пт', 'Fri'], Sh: ['Сб', 'Sat'], Ya: ['Вс', 'Sun'] };
+/** Dars jadvali: "Du 08:00-10:00 onlayn, Sh 10:00-12:00 B xona". Xona nomi o'zgarmaydi. */
+const SLOT_RE = /\b(Du|Se|Ch|Pa|Ju|Sh|Ya) (\d\d:\d\d-\d\d:\d\d)( onlayn)?/g;
+
 /** O'zbekcha matnni tanlangan tilga o'giradi (lug'atda bo'lmasa, o'zgarishsiz qaytaradi). */
 export function translate(text: string, lang: Lang): string {
   if (lang === 'uz' || !text) return text;
@@ -31,6 +35,7 @@ export function translate(text: string, lang: Lang): string {
   const idx = lang === 'ru' ? 0 : 1;
   out = out.replace(GREET_RE, (_m, g: string) => `${GREETINGS[g][idx]},`);
   out = out.replace(MONTH_RE, (m) => MONTHS[lang][MONTHS_UZ.indexOf(m)]);
+  out = out.replace(SLOT_RE, (_m, d: string, time: string, online?: string) => `${DAYS[d][idx]} ${time}${online ? [' онлайн', ' online'][idx] : ''}`);
   const units: [RegExp, string, string][] = [
     [/^(\d+) ta o'quvchi$/, '$1 учеников', '$1 students'],
     [/^(\d+) kun$/, '$1 дн.', '$1 days'],
@@ -48,6 +53,8 @@ export function translate(text: string, lang: Lang): string {
     [/^Oxirgi imtihondan beri o'tilgan darslar: (\d+)$/, 'Уроков после последнего экзамена: $1', 'Lessons since the last exam: $1'],
     [/^Bosqich progressi: (\d+)%$/, 'Прогресс уровня: $1%', 'Level progress: $1%'],
     [/^([\d\s]+) so'm$/, '$1 сум', '$1 UZS'],
+    [/^(\d+ .+) gacha$/, 'до $1', 'until $1'],
+    [/^([\d\s]+) so'm, /, '$1 сум, ', '$1 UZS, '],
     [/^Keyingisigacha (\d+) XP$/, 'До следующего: $1 XP', '$1 XP to next'],
     [/^(\d+)-bosqich$/, 'Уровень $1', 'Level $1'],
     [/^(\d+) kun \(/, '$1 дн. (', '$1 days ('],

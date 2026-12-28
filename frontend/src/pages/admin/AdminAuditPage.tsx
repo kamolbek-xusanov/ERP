@@ -13,11 +13,14 @@ const ACTIONS: Record<string, string> = {
   'user.activated': 'Foydalanuvchi faollashtirildi',
   'user.deactivated': 'Foydalanuvchi bloklandi',
   'group.created': 'Guruh yaratildi',
+  'group.updated': "Guruh o'zgartirildi",
+  'group.closed': 'Guruh yopildi',
+  'payment.voided': "To'lov bekor qilindi",
   'payment.recorded': "To'lov yozildi",
   'payment_notice.sent': "To'lov eslatmasi yuborildi",
 };
 
-const META_LABEL: Record<string, string> = { login: 'Login', name: 'Nom', groupIds: 'Guruhlar', groupId: 'Guruh', loginChanged: 'Login almashdi', passwordChanged: 'Parol almashdi', nameChanged: 'Ism almashdi', phoneChanged: 'Telefon almashdi', amount: 'Summa' };
+const META_LABEL: Record<string, string> = { login: 'Login', name: 'Nom', groupIds: 'Guruhlar', groupId: 'Guruh', loginChanged: 'Login almashdi', passwordChanged: 'Parol almashdi', nameChanged: 'Ism almashdi', phoneChanged: 'Telefon almashdi', amount: 'Summa', scheduleChanged: 'Jadval almashdi', reason: 'Sabab' };
 
 function metaText(meta: AuditItem['meta']) {
   if (!meta) return '';

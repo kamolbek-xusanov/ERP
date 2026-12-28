@@ -35,7 +35,7 @@ export function DebtCard({ debts, onOpen }: { debts: DashboardStats['debts']; on
   const { x, millions, amount } = useText();
   const shown = useCountUp(debts.total);
   const big = debts.total >= 1_000_000;
-  const clear = Math.max(0, debts.activeStudents - debts.students);
+  const { clear } = debts;
   return (
     <section className="dx-card dx-debt">
       <h2>{x.overdue}</h2>

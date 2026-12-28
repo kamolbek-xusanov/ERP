@@ -87,6 +87,32 @@ export class GroupMember {
   @CreateDateColumn({ name: 'joined_at', type: 'timestamptz' }) joinedAt: Date;
 }
 
+/**
+ * Guruhdan chiqqan o'quvchi qachondan qachongacha a'zo bo'lgani.
+ * group_members faqat hozirgi a'zolarni saqlaydi, chiqib ketganning qarzi esa shu yozuvdan hisoblanadi.
+ */
+@Entity('group_departures')
+@Index(['groupId', 'studentId'])
+export class GroupDeparture {
+  @PrimaryGeneratedColumn('uuid') id: string;
+
+  @Column({ name: 'group_id', type: 'uuid' }) groupId: string;
+
+  @ManyToOne(() => Group, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'group_id' })
+  group: Group;
+
+  @Column({ name: 'student_id', type: 'uuid' }) studentId: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'student_id' })
+  student: User;
+
+  @Column({ name: 'joined_at', type: 'timestamptz' }) joinedAt: Date;
+
+  @CreateDateColumn({ name: 'left_at', type: 'timestamptz' }) leftAt: Date;
+}
+
 @Entity('payment_plans')
 export class PaymentPlan {
   @PrimaryColumn({ name: 'group_id', type: 'uuid' }) groupId: string;

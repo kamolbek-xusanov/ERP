@@ -23,7 +23,7 @@ export default function AdminDashboardPage() {
 
   const close = useCallback(() => setOpen(null), []);
   const pay = useCallback(() => setOpen({ kind: 'pay' }), []);
-  const payDebt = useCallback((d: Debtor) => setOpen({ kind: 'pay', preset: { studentId: d.studentId, groupId: d.groupId, amount: d.debt } }), []);
+  const payDebt = useCallback((d: Debtor) => setOpen({ kind: 'pay', preset: { studentId: d.studentId, groupId: d.groupId, groupName: d.groupName, amount: d.debt } }), []);
   const debtors = useCallback((groupId?: string) => setOpen({ kind: 'debtors', groupId }), []);
 
   const failed = stats.error ?? summary.error;

@@ -73,6 +73,7 @@ export class LessonsService {
 
   async start(teacherId: string, dto: StartLessonDto) {
     const group = await this.groups.assertTeacherOwns(dto.groupId, teacherId);
+    if (!group.isActive) throw new ConflictException('Guruh yopilgan.');
     const lesson = await this.lessons.save(
       this.lessons.create({
         groupId: group.id,

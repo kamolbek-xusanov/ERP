@@ -1,8 +1,8 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../../api/client';
-import { AdminPayments } from '../../api/types';
+import { AdminPaymentRow, AdminPayments } from '../../api/types';
 import { PaymentForm } from '../../components/PaymentForm';
-import { Badge, Button, Card, Empty, FormError, Input, PageHeader, Query, Table, ToggleButton } from '../../components/ui';
+import { Badge, Button, Card, Empty, Field, FormError, Input, Modal, PageHeader, Pager, Query, Table, ToggleButton } from '../../components/ui';
 import { useAction, useGet } from '../../hooks/useApi';
 import { fmtDate, fmtDateTime, fmtMoney } from '../../utils/format';
 
@@ -55,6 +55,84 @@ function PlanRow({ g }: { g: AdminPayments['groups'][number] }) {
   );
 }
 
+const PAGE = 20;
+
+function VoidForm({ payment, onClose }: { payment: AdminPaymentRow; onClose: () => void }) {
+  const m = useAction(
+    (reason: string) => api.post(`/admin/payments/${payment.id}/void`, { reason }),
+    ['/admin/payments', '/admin/dashboard', '/admin/debtors'],
+    onClose,
+  );
+  return (
+    <Modal title="To'lovni bekor qilish" onClose={onClose}>
+      <form
+        className="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          m.mutate(String(new FormData(e.currentTarget).get('reason')));
+        }}
+      >
+        <p>
+          <strong>{payment.studentName}</strong>, {payment.groupName}, <span>{fmtMoney(payment.amount)}</span>
+        </p>
+        <p className="muted">To'lov tarixda qoladi, lekin hisobga kirmaydi. Buni ortga qaytarib bo'lmaydi.</p>
+        <Field label="Sabab" name="reason" error={m.error}>
+          <Input name="reason" required minLength={3} maxLength={300} autoFocus />
+        </Field>
+        <FormError error={m.error} />
+        <Button type="submit" variant="danger" loading={m.isPending}>
+          To'lovni bekor qilish
+        </Button>
+      </form>
+    </Modal>
+  );
+}
+
+function History() {
+  const [page, setPage] = useState(1);
+  const [target, setTarget] = useState<AdminPaymentRow | null>(null);
+  const q = useGet<AdminPaymentRow[]>(`/admin/payments/history?page=${page}&limit=${PAGE}`);
+  return (
+    <Card title="Tushgan to'lovlar">
+      <Query q={q}>
+        {(items) =>
+          items.length === 0 && page === 1 ? (
+            <Empty>Hali to'lov yozilmagan.</Empty>
+          ) : (
+            <>
+              <Table head={['Sana', "O'quvchi", 'Guruh', 'Usul', 'Summa', '']}>
+                {items.map((p) => (
+                  <tr key={p.id}>
+                    <td className="nowrap">{fmtDate(`${p.date}T00:00:00+05:00`)}</td>
+                    <td>{p.studentName}</td>
+                    <td>{p.groupName}</td>
+                    <td>{p.method}</td>
+                    <td className="nowrap">{p.voidedAt ? <s className="muted">{fmtMoney(p.amount)}</s> : fmtMoney(p.amount)}</td>
+                    <td>
+                      {p.voidedAt ? (
+                        <>
+                          <Badge tone="danger">Bekor qilingan</Badge>
+                          <div className="muted">{p.voidReason}</div>
+                        </>
+                      ) : (
+                        <Button variant="ghost" className="btn-sm" onClick={() => setTarget(p)}>
+                          To'lovni bekor qilish
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </Table>
+              <Pager page={page} onPage={setPage} hasNext={items.length >= PAGE} />
+            </>
+          )
+        }
+      </Query>
+      {target && <VoidForm payment={target} onClose={() => setTarget(null)} />}
+    </Card>
+  );
+}
+
 export default function AdminPaymentsPage() {
   const q = useGet<AdminPayments>('/admin/payments');
   const [adding, setAdding] = useState(false);
@@ -84,6 +162,7 @@ export default function AdminPaymentsPage() {
                 ))}
               </Table>
             </Card>
+            <History />
             <Card title="Yuborilgan eslatmalar">
               {d.notices.length === 0 && <Empty>Hali eslatma yuborilmagan.</Empty>}
               {d.notices.length > 0 && (

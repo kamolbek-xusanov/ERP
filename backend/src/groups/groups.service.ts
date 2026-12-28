@@ -6,6 +6,7 @@ import { addDays, addHours, atTashkent, dateKey, dayOf, todayKey } from '../comm
 import { RULES } from '../config/rules';
 import {
   Group,
+  GroupDeparture,
   GroupMember,
   GroupSchedule,
   Homework,
@@ -142,14 +143,21 @@ export class GroupsService {
     });
   }
 
+  /** Guruh qatorini tranzaksiya oxirigacha qulflaydi. Yopilgan guruhda o'zgarish qilib bo'lmaydi. */
+  async lockActiveTx(em: EntityManager, groupId: string): Promise<Group> {
+    const group = await em.findOne(Group, { where: { id: groupId }, lock: { mode: 'pessimistic_write' } });
+    if (!group) throw new NotFoundException('Guruh topilmadi.');
+    if (!group.isActive) throw new ConflictException('Guruh yopilgan.');
+    return group;
+  }
+
   addMember(groupId: string, studentId: string) {
     return this.ds.transaction((em) => this.addMemberTx(em, groupId, studentId));
   }
 
   async addMemberTx(em: EntityManager, groupId: string, studentId: string) {
     // Guruh qatori qulflanadi: parallel qo'shishlar navbat bilan sanaladi va sig'im oshib ketmaydi.
-    const group = await em.findOne(Group, { where: { id: groupId }, lock: { mode: 'pessimistic_write' } });
-    if (!group) throw new NotFoundException('Guruh topilmadi.');
+    const group = await this.lockActiveTx(em, groupId);
     if (await em.findOneBy(GroupMember, { groupId, studentId })) {
       throw new ConflictException("O'quvchi bu guruhda allaqachon bor.");
     }
@@ -181,8 +189,12 @@ export class GroupsService {
   }
 
   async removeMember(groupId: string, studentId: string) {
-    const res = await this.members.delete({ groupId, studentId });
-    if (!res.affected) throw new NotFoundException("O'quvchi bu guruhda emas.");
+    await this.ds.transaction(async (em) => {
+      const member = await em.findOne(GroupMember, { where: { groupId, studentId }, lock: { mode: 'pessimistic_write' } });
+      if (!member) throw new NotFoundException("O'quvchi bu guruhda emas.");
+      await em.insert(GroupDeparture, { groupId, studentId, joinedAt: member.joinedAt });
+      await em.delete(GroupMember, { groupId, studentId });
+    });
   }
 
   async planOf(groupId: string) {

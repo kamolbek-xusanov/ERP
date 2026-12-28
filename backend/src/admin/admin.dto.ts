@@ -12,7 +12,9 @@ import {
   Max,
   Min,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { Day } from '../common/enums';
 import { IsDateKey, LOGIN_RE, PHONE_RE } from '../common/utils';
 import { RULES } from '../config/rules';
@@ -110,6 +112,39 @@ export class CreateGroupDto {
 
   @IsDateKey()
   dueDate: string;
+}
+
+export class GroupScheduleDto {
+  @IsArray()
+  @ArrayMinSize(1, { message: 'Kamida bitta kun tanlang.' })
+  @IsEnum(Day, { each: true })
+  days: Day[];
+
+  @IsIn(RULES.LESSON_SLOTS, { message: "Dars vaqti ro'yxatdagi katakchalardan biri bo'lsin." })
+  start: string;
+
+  @IsOptional()
+  @IsUUID('all')
+  roomId?: string;
+}
+
+export class UpdateGroupDto {
+  @IsString()
+  @MinLength(3, { message: "Guruh nomi kamida 3 belgi bo'lsin." })
+  name: string;
+
+  @IsString()
+  @MinLength(3, { message: "Yo'nalish kamida 3 belgi bo'lsin." })
+  course: string;
+
+  @IsUUID('all', { message: 'Ustozni tanlang.' })
+  teacherId: string;
+
+  /** Berilmasa, jadval o'zgarmaydi. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => GroupScheduleDto)
+  schedule?: GroupScheduleDto;
 }
 
 export class ActiveDto {

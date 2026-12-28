@@ -10,7 +10,7 @@ import { GroupsService } from '../groups/groups.service';
 import { ScheduleService } from '../groups/schedule.service';
 import { PaymentsService } from '../payments/payments.service';
 import { UsersService } from '../users/users.service';
-import { CreateGroupDto, CreateStudentDto, CreateUserDto, UpdateAccountDto } from './admin.dto';
+import { CreateGroupDto, CreateStudentDto, CreateUserDto, UpdateAccountDto, UpdateGroupDto } from './admin.dto';
 
 @Injectable()
 export class AdminService {
@@ -51,7 +51,7 @@ export class AdminService {
     const map = new Map<string, { id: string; name: string }[]>();
     if (!ids.length) return map;
     const rows = await this.members.find({ where: { studentId: In(ids) }, relations: { group: true } });
-    rows.forEach((r) => {
+    rows.filter((r) => r.group.isActive).forEach((r) => {
       const list = map.get(r.studentId) ?? [];
       list.push({ id: r.group.id, name: r.group.name });
       map.set(r.studentId, list);
@@ -130,7 +130,7 @@ export class AdminService {
 
   async listTeachers() {
     const rows = await this.users.find({ where: { role: Role.TEACHER }, order: { fullName: 'ASC' } });
-    const groups = await this.groupRepo.find({ where: { teacherId: In(rows.map((r) => r.id)) } });
+    const groups = await this.groupRepo.find({ where: { teacherId: In(rows.map((r) => r.id)), isActive: true } });
     const memberRows = groups.length ? await this.members.find({ where: { groupId: In(groups.map((g) => g.id)) } }) : [];
     const countFor = (teacherId: string) => {
       const ids = new Set(groups.filter((g) => g.teacherId === teacherId).map((g) => g.id));
@@ -152,7 +152,7 @@ export class AdminService {
   async teacherStudents(teacherId: string) {
     const teacher = await this.users.findOneBy({ id: teacherId, role: Role.TEACHER });
     if (!teacher) throw new NotFoundException('Ustoz topilmadi.');
-    const groups = await this.groupRepo.find({ where: { teacherId } });
+    const groups = await this.groupRepo.find({ where: { teacherId, isActive: true } });
     const members = groups.length ? await this.members.find({ where: { groupId: In(groups.map((g) => g.id)) } }) : [];
     const ids = [...new Set(members.map((m) => m.studentId))];
     const users = ids.length ? await this.users.find({ where: { id: In(ids) }, order: { fullName: 'ASC' } }) : [];
@@ -205,11 +205,22 @@ export class AdminService {
     return all.find((g) => g.id === group.id);
   }
 
-  async freeRooms(days: string | undefined, start: string | undefined) {
+  async updateGroup(id: string, dto: UpdateGroupDto, adminId: string) {
+    await this.schedule.updateGroup(id, dto);
+    await this.audit.log(adminId, 'group.updated', id, { name: dto.name.trim(), scheduleChanged: !!dto.schedule });
+    return (await this.listGroups()).find((g) => g.id === id);
+  }
+
+  async closeGroup(id: string, adminId: string) {
+    const group = await this.schedule.closeGroup(id);
+    await this.audit.log(adminId, 'group.closed', id, { name: group.name });
+  }
+
+  async freeRooms(days: string | undefined, start: string | undefined, exceptGroupId?: string) {
     const list = (days ?? '').split(',').map((d) => d.trim().toUpperCase()) as Day[];
     if (!list.length || list.some((d) => !Object.values(Day).includes(d))) throw fieldError('days', "Kunlarni to'g'ri kiriting. Masalan: MON,WED");
     if (!start || !RULES.LESSON_SLOTS.includes(start)) throw fieldError('start', "Dars vaqti ro'yxatdagi katakchalardan biri bo'lsin.");
-    return this.schedule.freeRooms(list, start);
+    return this.schedule.freeRooms(list, start, exceptGroupId);
   }
 
   async timetable(day: string | undefined) {

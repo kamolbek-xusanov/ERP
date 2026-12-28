@@ -52,7 +52,8 @@ export function DebtorsModal({ groupId, onClose, onPay }: { groupId?: string; on
             <span className="dx-who">
               <strong>{d.fullName}</strong>
               <span>
-                {d.groupName}, {x.late(d.daysLate)}
+                {d.groupName}
+                {d.former && ` (${x.former})`}, {x.late(d.daysLate)}
               </span>
               {d.phone && (
                 <a href={`tel:${d.phone.replace(/[^\d+]/g, '')}`} aria-label={x.call(d.fullName)}>

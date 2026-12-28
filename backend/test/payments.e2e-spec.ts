@@ -39,6 +39,23 @@ describe("To'lovlar", () => {
     expect(logs.body.map((l: { action: string }) => l.action)).toContain('payment.recorded');
   });
 
+  it("bekor qilingan to'lov tarixda qoladi, lekin hisobga kirmaydi", async () => {
+    const id = (await api.post('/payments', payment(vali, { amount: 900000 })).expect(201)).body.id;
+    const token = await login(ctx, 'vali.tolov');
+    const total = async () => (await ctx.http().get('/api/v1/student/payments').set(bearer(token)).expect(200)).body.total;
+    expect(await total()).toBe(900000);
+    await api.post(`/payments/${id}/void`, { reason: ' ' }).expect(422);
+    const res = await Promise.all([1, 2].map(() => api.post(`/payments/${id}/void`, { reason: 'Summa xato yozilgan' })));
+    expect(res.map((r) => r.status).sort()).toEqual([204, 409]);
+    expect(await total()).toBe(0);
+
+    const history = await api.get('/payments/history?limit=50').expect(200);
+    expect(history.body.find((p: { id: string }) => p.id === id)).toMatchObject({ amount: 900000, voidReason: 'Summa xato yozilgan', voidedAt: expect.any(String) });
+    const stats = (await api.get('/dashboard/stats').expect(200)).body;
+    expect(stats.recentPayments.map((p: { id: string }) => p.id)).not.toContain(id);
+    await ctx.http().post(`/api/v1/admin/payments/${id}/void`).set(bearer(token)).send({ reason: 'Menga kerak' }).expect(403);
+  });
+
   it("o'quvchi to'lov yoza olmaydi", async () => {
     await ctx.http().post('/api/v1/admin/payments').set(bearer(await login(ctx, 'ali.tolov'))).send(payment(ali)).expect(403);
   });

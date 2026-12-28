@@ -1,6 +1,6 @@
 import { CareerVideo, Faq, Guide } from './content.entity';
 import { Payment, PaymentNotice, PaymentPeriod } from './finance.entity';
-import { Group, GroupMember, GroupSchedule, PaymentPlan, Room } from './group.entity';
+import { Group, GroupDeparture, GroupMember, GroupSchedule, PaymentPlan, Room } from './group.entity';
 import { Homework, HomeworkAttachment, StudentHomework, Submission, SubmissionFile } from './homework.entity';
 import { Attendance, ExamResult, Lesson, LessonProgress, LessonRating } from './lesson.entity';
 import { Activity, AuditLog, Notification, RankSnapshot, StoredFile } from './system.entity';
@@ -23,6 +23,7 @@ export const ENTITIES = [
   Group,
   GroupSchedule,
   GroupMember,
+  GroupDeparture,
   PaymentPlan,
   Lesson,
   LessonProgress,

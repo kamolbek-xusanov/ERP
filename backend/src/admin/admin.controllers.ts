@@ -5,11 +5,11 @@ import { AuditService } from '../audit/audit.module';
 import { Role } from '../common/enums';
 import { AuthUser, CurrentUser, Roles } from '../common/security';
 import { parsePage } from '../common/utils';
-import { PaymentPlanDto, RecordPaymentDto } from '../payments/payments.dto';
+import { PaymentPlanDto, RecordPaymentDto, VoidPaymentDto } from '../payments/payments.dto';
 import { PaymentsService } from '../payments/payments.service';
 import { RewardsService } from '../rewards/rewards.service';
 import { RoomsService } from '../rooms/rooms.service';
-import { ActiveDto, CreateGroupDto, CreateStudentDto, CreateUserDto, EnrolDto, RoomDto, UpdateAccountDto } from './admin.dto';
+import { ActiveDto, CreateGroupDto, CreateStudentDto, CreateUserDto, EnrolDto, RoomDto, UpdateAccountDto, UpdateGroupDto } from './admin.dto';
 import { AdminService } from './admin.service';
 
 @ApiTags('admin')
@@ -147,8 +147,12 @@ export class AdminRoomsController {
   }
 
   @Get('free')
-  free(@Query('days') days?: string, @Query('start') start?: string) {
-    return this.admin.freeRooms(days, start);
+  free(
+    @Query('days') days?: string,
+    @Query('start') start?: string,
+    @Query('exceptGroupId', new ParseUUIDPipe({ optional: true })) exceptGroupId?: string,
+  ) {
+    return this.admin.freeRooms(days, start, exceptGroupId);
   }
 
   @Post()
@@ -180,6 +184,31 @@ export class AdminGroupsController {
   @Post('groups')
   create(@CurrentUser() user: AuthUser, @Body() dto: CreateGroupDto) {
     return this.admin.createGroup(dto, user.id);
+  }
+
+  @Put('groups/:id')
+  update(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateGroupDto) {
+    return this.admin.updateGroup(id, dto, user.id);
+  }
+
+  @Post('groups/:id/close')
+  @HttpCode(204)
+  async close(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    await this.admin.closeGroup(id, user.id);
+  }
+
+  @Get('payments/history')
+  async history(@Res({ passthrough: true }) res: Response, @Query('page') page?: string, @Query('limit') limit?: string) {
+    const p = parsePage(page, limit);
+    const { items, total } = await this.payments.history(p.skip, p.limit);
+    res.setHeader('X-Total-Count', String(total));
+    return items;
+  }
+
+  @Post('payments/:id/void')
+  @HttpCode(204)
+  async voidPayment(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: VoidPaymentDto) {
+    await this.payments.voidPayment(id, dto.reason, user.id);
   }
 
   @Get('payments')

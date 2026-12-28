@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ChangePasswordDto } from '../auth/auth.dto';
+import { AuthService } from '../auth/auth.service';
 import { AuthUser, CurrentUser } from '../common/security';
 import { AvatarDto, SettingsDto } from './users.dto';
 import { UsersService } from './users.service';
@@ -9,7 +10,10 @@ import { UsersService } from './users.service';
 @ApiBearerAuth()
 @Controller('me')
 export class MeController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly auth: AuthService,
+  ) {}
 
   @Get()
   me(@CurrentUser() user: AuthUser) {
@@ -27,9 +31,11 @@ export class MeController {
   }
 
   @Post('password')
-  @HttpCode(204)
+  @HttpCode(200)
   async password(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
     await this.users.changePassword(user.id, dto);
+    const { token, refreshToken } = await this.auth.renew(user.id);
+    return { token, refreshToken };
   }
 
   @Get('settings')

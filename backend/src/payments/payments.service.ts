@@ -1,9 +1,10 @@
 import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { diffDays, dueLabel, fieldError, formatMoney, todayKey } from '../common/utils';
-import { Group, GroupMember, Payment, PaymentNotice, PaymentPeriod, PaymentPlan } from '../database/entities';
+import { GroupDeparture, GroupMember, Payment, PaymentNotice, PaymentPeriod, PaymentPlan } from '../database/entities';
 import { AuditService } from '../audit/audit.module';
+import { GroupsService } from '../groups/groups.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PaymentPlanDto, RecordPaymentDto } from './payments.dto';
 
@@ -14,7 +15,8 @@ export class PaymentsService {
     @InjectRepository(PaymentPlan) private readonly plans: Repository<PaymentPlan>,
     @InjectRepository(PaymentNotice) private readonly notices: Repository<PaymentNotice>,
     @InjectRepository(GroupMember) private readonly members: Repository<GroupMember>,
-    @InjectRepository(Group) private readonly groups: Repository<Group>,
+    @InjectRepository(GroupDeparture) private readonly departures: Repository<GroupDeparture>,
+    private readonly groups: GroupsService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
     private readonly ds: DataSource,
@@ -22,9 +24,8 @@ export class PaymentsService {
 
   async setPlan(groupId: string, dto: PaymentPlanDto, adminId: string) {
     if (dto.dueDate < todayKey()) throw fieldError('dueDate', "To'lov sanasi bugundan oldin bo'lmasin.");
-    const group = await this.groups.findOneBy({ id: groupId });
-    if (!group) throw new NotFoundException('Guruh topilmadi.');
     const result = await this.ds.transaction(async (em) => {
+      await this.groups.lockActiveTx(em, groupId);
       const members = await em.find(GroupMember, { where: { groupId } });
       if (!members.length) throw new UnprocessableEntityException({ message: "Guruhda o'quvchi yo'q: avval o'quvchi qo'shing." });
       // Joriy davrning muddati hali kelmagan bo'lsa, bu tuzatish: eski davr almashtiriladi.
@@ -50,8 +51,10 @@ export class PaymentsService {
   }
 
   async record(dto: RecordPaymentDto, adminId: string) {
-    const member = await this.members.findOneBy({ groupId: dto.groupId, studentId: dto.studentId });
-    if (!member) throw new ConflictException("O'quvchi bu guruhda emas.");
+    // Guruhdan chiqqan o'quvchi ham eski qarzini to'lay oladi.
+    const where = { groupId: dto.groupId, studentId: dto.studentId };
+    const belongs = (await this.members.existsBy(where)) || (await this.departures.existsBy(where));
+    if (!belongs) throw new ConflictException("O'quvchi bu guruhda emas.");
     const payment = await this.payments.save(
       this.payments.create({
         studentId: dto.studentId,
@@ -65,6 +68,41 @@ export class PaymentsService {
     await this.notifications.activity(dto.studentId, 'payment', `To'lov qabul qilindi: ${formatMoney(dto.amount)} so'm`);
     await this.audit.log(adminId, 'payment.recorded', payment.id, { studentId: dto.studentId, amount: dto.amount });
     return payment;
+  }
+
+  async voidPayment(id: string, reason: string, adminId: string) {
+    const clean = reason.trim();
+    if (clean.length < 3) throw fieldError('reason', 'Sababini yozing.');
+    const payment = await this.payments.findOneBy({ id });
+    if (!payment) throw new NotFoundException("To'lov topilmadi.");
+    const res = await this.payments.update({ id, voidedAt: IsNull() }, { voidedAt: new Date(), voidedBy: adminId, voidReason: clean });
+    if (!res.affected) throw new ConflictException("To'lov allaqachon bekor qilingan.");
+    await this.notifications.activity(payment.studentId, 'payment', `To'lov bekor qilindi: ${formatMoney(payment.amount)} so'm`);
+    await this.audit.log(adminId, 'payment.voided', id, { studentId: payment.studentId, amount: payment.amount, reason: clean });
+  }
+
+  /** Admin uchun barcha to'lovlar, bekor qilinganlari ham. */
+  async history(skip: number, take: number) {
+    const [rows, total] = await this.payments.findAndCount({
+      relations: { student: true, group: true },
+      order: { paidAt: 'DESC', id: 'ASC' },
+      skip,
+      take,
+    });
+    return {
+      total,
+      items: rows.map((p) => ({
+        id: p.id,
+        date: p.paidAt,
+        studentName: p.student.fullName,
+        groupName: p.group.name,
+        amount: p.amount,
+        method: p.method,
+        description: p.description,
+        voidedAt: p.voidedAt,
+        voidReason: p.voidReason,
+      })),
+    };
   }
 
   async adminOverview() {
@@ -107,7 +145,7 @@ export class PaymentsService {
     const groupIds = memberships.map((m) => m.groupId);
     const [plans, items] = await Promise.all([
       groupIds.length ? this.plans.find({ where: { groupId: In(groupIds) }, relations: { group: true } }) : [],
-      this.payments.find({ where: { studentId }, relations: { group: true }, order: { paidAt: 'DESC' } }),
+      this.payments.find({ where: { studentId, voidedAt: IsNull() }, relations: { group: true }, order: { paidAt: 'DESC' } }),
     ]);
     const today = todayKey();
     const total = items.reduce((sum, p) => sum + p.amount, 0);

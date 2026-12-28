@@ -61,6 +61,11 @@ export class AuthService {
     return this.issue(user);
   }
 
+  /** Parol almashgach shu qurilma tizimda qolishi uchun yangi tokenlar. */
+  async renew(userId: string) {
+    return this.issue(await this.users.findOneByOrFail({ id: userId }));
+  }
+
   async logout(userId: string) {
     await this.users.increment({ id: userId }, 'tokenVersion', 1);
   }

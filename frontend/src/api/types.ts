@@ -363,6 +363,8 @@ export interface Debtor {
   debt: number;
   oldestDueDate: string;
   daysLate: number;
+  /** Guruhdan chiqqan yoki guruhi yopilgan. */
+  former: boolean;
 }
 
 export interface DashboardStats {
@@ -370,7 +372,7 @@ export interface DashboardStats {
   revenue: { month: string; total: number }[];
   attendance: { week: string; marks: number; rate: number | null }[];
   recentPayments: { id: string; fullName: string; groupName: string; amount: number; paidAt: string; method: string }[];
-  debts: { students: number; activeStudents: number; total: number; top: Debtor[] };
+  debts: { students: number; activeStudents: number; clear: number; total: number; top: Debtor[] };
 }
 
 export interface AdminStudent {
@@ -410,6 +412,18 @@ export interface AdminGroup {
 export interface AdminPayments {
   groups: { groupId: string; name: string; members: number; plan: { amount: number; dueDate: string }; daysLeft: number }[];
   notices: { id: string; groupId: string; groupName: string; amount: number; dueDate: string; sentAt: string; recipients: number }[];
+}
+
+export interface AdminPaymentRow {
+  id: string;
+  date: string;
+  studentName: string;
+  groupName: string;
+  amount: number;
+  method: string;
+  description: string;
+  voidedAt: string | null;
+  voidReason: string | null;
 }
 
 export interface AuditItem {

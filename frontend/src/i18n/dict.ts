@@ -17,6 +17,13 @@ export const WORDS: [string, string, string][] = [
   ['Qidirishni ochish', 'Открыть поиск', 'Open search'], ['Qidiruv natijasini tanlash', 'Выбрать результат', 'Pick a result'], ['Oynani yopish', 'Закрыть окно', 'Close window'],
   ['Yuklanmoqda...', 'Загрузка...', 'Loading...'], ['Kuting...', 'Подождите...', 'Please wait...'], ['Yopish', 'Закрыть', 'Close'], ['Keyinroq', 'Позже', 'Later'],
   ["Ma'lumot yo'q.", 'Нет данных.', 'No data.'], ['Ruxsat berilgan', 'Разрешено', 'Allowed'],
+  // Guruhni tahrirlash va to'lovni bekor qilish
+  ["Xona (tanlangan kunlarda bo'sh xonalar)", 'Кабинет (свободные в выбранные дни)', 'Room (free on the selected days)'], ["Hali to'lov yozilmagan.", 'Платежей пока нет.', 'No payments yet.'], ['Guruhni tahrirlash', 'Редактировать группу', 'Edit group'], ["Jadvalni o'zgartirish", 'Изменить расписание', 'Change schedule'], ['Guruhni yopish', 'Закрыть группу', 'Close group'],
+  ["Hozir kunlarning vaqti yoki xonasi har xil. Saqlansa, hammasi bir xil bo'ladi.", 'Сейчас время или кабинет по дням отличаются. После сохранения они станут одинаковыми.', 'Days currently have different times or rooms. Saving makes them all the same.'],
+  ["Tushgan to'lovlar", 'Полученные платежи', 'Received payments'], ["To'lovni bekor qilish", 'Отменить платёж', 'Void payment'], ['Bekor qilingan', 'Отменён', 'Voided'], ['Sabab', 'Причина', 'Reason'],
+  ["To'lov tarixda qoladi, lekin hisobga kirmaydi. Buni ortga qaytarib bo'lmaydi.", 'Платёж останется в истории, но не будет учитываться. Отменить это действие нельзя.', 'The payment stays in the history but no longer counts. This cannot be undone.'],
+  ["Guruh o'zgartirildi", 'Группа изменена', 'Group changed'], ['Guruh yopildi', 'Группа закрыта', 'Group closed'], ["To'lov bekor qilindi", 'Платёж отменён', 'Payment voided'],
+  ["Parol o'zgartirildi. Boshqa qurilmalardagi hisobingiz yopildi.", 'Пароль изменён. На других устройствах выполнен выход.', 'Password changed. You were signed out on other devices.'],
   // Umumiy tugmalar
   ["Qo'shish", 'Добавить', 'Add'], ['Saqlash', 'Сохранить', 'Save'], ['Bekor qilish', 'Отмена', 'Cancel'], ["O'zgartirish", 'Изменить', 'Change'], ['Olib tashlash', 'Убрать', 'Remove'],
   ['Oldingi', 'Назад', 'Previous'], ['Keyingi', 'Далее', 'Next'], ["Ko'rish", 'Смотреть', 'View'], ['Nusxa olish', 'Копировать', 'Copy'], ["Ko'rsatish", 'Показать', 'Show'], ['Yashirish', 'Скрыть', 'Hide'],

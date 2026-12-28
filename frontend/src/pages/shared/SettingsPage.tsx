@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { api } from '../../api/client';
+import { api, tokens } from '../../api/client';
 import { Settings, User } from '../../api/types';
 import { Link } from 'react-router-dom';
 import { Avatar, Button, Card, Field, FormError, Input, PageHeader, Query, Select } from '../../components/ui';
@@ -9,9 +9,12 @@ import { applyTheme, themeChoice } from '../../utils/theme';
 function PasswordForm() {
   const [done, setDone] = useState(false);
   const m = useAction(
-    (v: { current: string; next: string }) => api.post('/me/password', v),
+    (v: { current: string; next: string }) => api.post<{ token: string; refreshToken: string }>('/me/password', v),
     [],
-    () => setDone(true),
+    (fresh) => {
+      tokens.set(fresh.token, fresh.refreshToken);
+      setDone(true);
+    },
   );
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -30,7 +33,7 @@ function PasswordForm() {
           <Input name="next" type="password" required minLength={8} autoComplete="new-password" />
         </Field>
         <FormError error={m.error} />
-        {done && <div className="success-box">Parol o'zgartirildi.</div>}
+        {done && <div className="success-box">Parol o'zgartirildi. Boshqa qurilmalardagi hisobingiz yopildi.</div>}
         <Button type="submit" loading={m.isPending}>
           Saqlash
         </Button>

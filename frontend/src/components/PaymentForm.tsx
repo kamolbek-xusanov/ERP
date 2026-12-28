@@ -7,6 +7,8 @@ import { Button, Field, FormError, Input, Select } from './ui';
 export interface PaymentPreset {
   studentId: string;
   groupId: string;
+  /** Guruhdan chiqqan yoki guruhi yopilgan qarzdor uchun: bunday guruh oddiy ro'yxatda bo'lmaydi. */
+  groupName?: string;
   amount: number;
 }
 
@@ -23,8 +25,10 @@ export function PaymentForm({ groups, preset, onSaved }: { groups: AdminPayments
   // To'lov faqat o'quvchi a'zo bo'lgan guruhga yoziladi, shuning uchun qolgan guruhlar ko'rsatilmaydi.
   const own = useMemo(() => {
     const ids = new Set(students.data?.find((s) => s.id === studentId)?.groups.map((g) => g.id));
-    return ids.size ? groups.filter((g) => ids.has(g.groupId)) : groups;
-  }, [students.data, studentId, groups]);
+    const list = (ids.size ? groups.filter((g) => ids.has(g.groupId)) : groups).map((g) => ({ groupId: g.groupId, name: g.name }));
+    const owed = preset?.groupName && preset.studentId === studentId && !list.some((g) => g.groupId === preset.groupId);
+    return owed ? [{ groupId: preset.groupId, name: preset.groupName as string }, ...list] : list;
+  }, [students.data, studentId, groups, preset]);
 
   const chooseStudent = (id: string) => {
     const mine = students.data?.find((s) => s.id === id)?.groups ?? [];

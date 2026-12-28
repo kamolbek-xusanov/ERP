@@ -62,7 +62,11 @@ export class UsersService {
       throw fieldError('next', "Parolda kamida bitta harf va bitta raqam bo'lishi kerak.");
     }
     if (dto.next === dto.current) throw fieldError('next', 'Yangi parol eskisidan farq qilishi kerak.');
-    await this.users.update({ id }, { passwordHash: await hashPassword(dto.next), passwordChangedAt: new Date() });
+    // tokenVersion oshgach, hamma qurilmadagi eski tokenlar ishlamay qoladi.
+    await this.users.update(
+      { id },
+      { passwordHash: await hashPassword(dto.next), passwordChangedAt: new Date(), tokenVersion: () => 'token_version + 1' },
+    );
   }
 
   async getSettings(userId: string) {

@@ -27,6 +27,13 @@ export class Payment {
   @Column({ type: 'text' }) method: string;
 
   @Column({ type: 'text', default: '' }) description: string;
+
+  /** Xato to'lov o'chirilmaydi, bekor qilingan deb belgilanadi va hisobga kirmaydi. */
+  @Column({ name: 'voided_at', type: 'timestamptz', nullable: true }) voidedAt: Date | null;
+
+  @Column({ name: 'voided_by', type: 'uuid', nullable: true }) voidedBy: string | null;
+
+  @Column({ name: 'void_reason', type: 'text', nullable: true }) voidReason: string | null;
 }
 
 /**

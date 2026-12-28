@@ -137,7 +137,7 @@ Demo accounts for local use and all settings are in [backend/README.md](backend/
 
 ## API
 
-The API has 80 endpoints. In development, Swagger lists them all at `http://localhost:3000/docs`.
+The API has 84 endpoints. In development, Swagger lists them all at `http://localhost:3000/docs`.
 
 ## Tests
 

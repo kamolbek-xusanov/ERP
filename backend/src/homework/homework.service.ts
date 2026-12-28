@@ -135,9 +135,15 @@ export class HomeworkService {
     const now = new Date();
     const late = now > row.dueAt;
     const submission = await this.ds.transaction(async (em) => {
+      // Holat shartli yangilanadi: tugma ikki marta bosilsa, ikkinchi so'rov birinchisini kutadi va 409 oladi.
+      const claimed = await em.update(
+        StudentHomework,
+        { homeworkId: hw.id, studentId, status: In([HomeworkStatus.NOT_DONE, HomeworkStatus.RETURNED]) },
+        { status: HomeworkStatus.PENDING },
+      );
+      if (!claimed.affected) throw new ConflictException('Vazifa allaqachon topshirilgan.');
       const saved = await em.save(em.create(Submission, { homeworkId: hw.id, studentId, text, submittedAt: now, isLate: late }));
       if (fileIds.length) await em.insert(SubmissionFile, fileIds.map((fileId) => ({ submissionId: saved.id, fileId })));
-      await em.update(StudentHomework, { homeworkId: hw.id, studentId }, { status: HomeworkStatus.PENDING });
       return saved;
     });
     await this.notifications.notify([lesson.group.teacherId], 'homework_submitted', `Yangi topshirilgan ish: ${lesson.title}`, `/teacher/review`);

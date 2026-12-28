@@ -1,4 +1,4 @@
-import { createContext, MouseEvent, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, CSSProperties, MouseEvent, ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { NotificationItem } from '../api/types';
@@ -103,9 +103,60 @@ const switchTheme = (theme: string) => {
   api.put('/me/settings', { theme: next }).catch(() => undefined);
 };
 
-function ThemeToggle() {
+const KNOB_TRAVEL = 34;
+
+/** Kun va tun tugmasi: bosish ham, quyoshni barmoq yoki sichqoncha bilan surish ham mumkin. */
+function ThemeSwitch() {
   const theme = useResolvedTheme();
-  return <IconButton icon={theme === 'dark' ? 'sun' : 'moon'} label={theme === 'dark' ? "Yorug' rejim" : "Qorong'i rejim"} className="theme-btn" onClick={() => switchTheme(theme)} />;
+  const dark = theme === 'dark';
+  const start = useRef<{ x: number; from: number } | null>(null);
+  const dragged = useRef(false);
+  /** Surilayotgan paytdagi joyi: 0 = kun, 1 = tun. Surilmayotgan bo'lsa null. */
+  const [drag, setDrag] = useState<number | null>(null);
+
+  const end = (commit: boolean) => {
+    if (commit && drag !== null && drag > 0.5 !== dark) switchTheme(theme);
+    start.current = null;
+    setDrag(null);
+  };
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label="Qorong'i rejim"
+      title="Qorong'i rejim"
+      className={`theme-switch ${drag === null ? '' : 'is-dragging'}`}
+      style={{ '--p': drag ?? (dark ? 1 : 0) } as CSSProperties}
+      onPointerDown={(e) => {
+        dragged.current = false;
+        start.current = { x: e.clientX, from: dark ? 1 : 0 };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!start.current) return;
+        const dx = e.clientX - start.current.x;
+        if (Math.abs(dx) > 4) dragged.current = true;
+        if (dragged.current) setDrag(Math.min(1, Math.max(0, start.current.from + dx / KNOB_TRAVEL)));
+      }}
+      onPointerUp={() => end(true)}
+      onPointerCancel={() => end(false)}
+      onClick={(e) => {
+        // Surishdan keyin brauzer yuboradigan bosish hisobga olinmaydi; klaviaturadan bosishda detail = 0.
+        if (dragged.current && e.detail !== 0) return;
+        switchTheme(theme);
+      }}
+    >
+      <span className="ts-track" aria-hidden="true">
+        <span className="ts-night" />
+        <span className="ts-cloud" />
+        <span className="ts-knob">
+          <span className="ts-moon" />
+        </span>
+      </span>
+    </button>
+  );
 }
 
 function LangSwitch() {
@@ -297,7 +348,6 @@ function UserMenu({ onNavigate, onLogout }: { onNavigate: (to: string) => void; 
 /** Telefonda til va mavzu shu yerda turadi, yuqori panelda faqat eng kerakli tugmalar qoladi. */
 function DrawerPrefs() {
   const { lang, setLang } = useLang();
-  const theme = useResolvedTheme();
   return (
     <div className="drawer-prefs">
       <div className="prefs-lang" role="group" aria-label="Til" data-no-i18n>
@@ -307,10 +357,10 @@ function DrawerPrefs() {
           </button>
         ))}
       </div>
-      <button type="button" className="prefs-theme" onClick={() => switchTheme(theme)}>
-        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} />
-        <span>{theme === 'dark' ? "Yorug' rejim" : "Qorong'i rejim"}</span>
-      </button>
+      <div className="prefs-theme">
+        <span>Qorong'i rejim</span>
+        <ThemeSwitch />
+      </div>
     </div>
   );
 }
@@ -318,9 +368,17 @@ function DrawerPrefs() {
 /** Telefonda pastki menyu: bosh barmoq yetadigan joyda 4 ta asosiy bo'lim va to'liq menyu. */
 function BottomBar({ items, path, open, onMenu }: { items: NavItem[]; path: string; open: boolean; onMenu: () => void }) {
   const current = activeItem(items, path);
-  const tabs = items.filter((i) => i.tab);
+  // Menyu chapda (yon panel ham chapdan chiqadi), bosh sahifa o'ng chetda.
+  const [home, ...rest] = items.filter((i) => i.tab);
+  const tabs = home ? [...rest, home] : [];
   return (
     <nav className="bottombar" aria-label="Asosiy bo'limlar">
+      <button type="button" className={`bb-item ${current && !current.tab ? 'active' : ''}`} aria-expanded={open} onClick={onMenu}>
+        <span className="bb-icon">
+          <Icon name="menu" size={22} />
+        </span>
+        <span className="bb-text">Menyu</span>
+      </button>
       {tabs.map((i) => (
         <GlideLink key={i.to} to={i.to} className={`bb-item ${current?.to === i.to ? 'active' : ''}`} aria-current={current?.to === i.to ? 'page' : undefined}>
           <span className="bb-icon">
@@ -329,12 +387,6 @@ function BottomBar({ items, path, open, onMenu }: { items: NavItem[]; path: stri
           <span className="bb-text">{i.label}</span>
         </GlideLink>
       ))}
-      <button type="button" className={`bb-item ${current && !current.tab ? 'active' : ''}`} aria-expanded={open} onClick={onMenu}>
-        <span className="bb-icon">
-          <Icon name="menu" size={22} />
-        </span>
-        <span className="bb-text">Menyu</span>
-      </button>
     </nav>
   );
 }
@@ -475,7 +527,7 @@ export function AppShell({ items }: { items?: NavItem[] }) {
             <div className="topbar-slot" id="topbar-slot" />
             <GlobalSearch onNavigate={glide} />
             <LangSwitch />
-            <ThemeToggle />
+            <ThemeSwitch />
             <Notifications onNavigate={glide} />
             <UserMenu onNavigate={glide} onLogout={doLogout} />
           </div>

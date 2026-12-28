@@ -3265,7 +3265,7 @@ a.btn:hover {
 
   .topbar .mobile-menu,
   .topbar .lang-switch,
-  .topbar .theme-btn,
+  .topbar .theme-switch,
   .topbar .user-btn > svg {
     display: none;
   }
@@ -3382,8 +3382,7 @@ a.btn:hover {
     background: var(--bg);
   }
 
-  .prefs-lang button,
-  .prefs-theme {
+  .prefs-lang button {
     min-height: 44px;
     border: 0;
     border-radius: 22px;
@@ -3402,9 +3401,10 @@ a.btn:hover {
   .prefs-theme {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border: 1px solid var(--border-strong);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 4px 0 8px;
+    font-weight: 700;
   }
 
   /* Qidiruv butun qatorni oladi, filtr va tugmalar ikkitadan turadi */
@@ -3589,4 +3589,113 @@ a.btn:hover {
 
 .menu-head .avatar {
   display: inline-grid;
+}
+
+/* ---------------------------------------------------------------- Kun va tun tugmasi */
+
+/* --p: 0 = kun, 1 = tun. Surilganda osmon ham shu bilan birga o'zgaradi. */
+.theme-switch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theme-switch:active { cursor: grabbing; }
+
+.ts-track {
+  position: relative;
+  display: block;
+  width: 70px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(#58B2EE, #BFE3F8);
+  box-shadow: inset 0 0 0 1px rgba(16, 33, 63, .22), inset 0 3px 7px rgba(16, 33, 63, .22);
+}
+
+.ts-night,
+.ts-cloud,
+.ts-knob,
+.ts-moon {
+  position: absolute;
+  transition: transform .45s var(--ease), opacity .35s;
+}
+
+.ts-night {
+  inset: 0;
+  opacity: var(--p);
+  background:
+    radial-gradient(circle at 14px 11px, #FFF 1.2px, transparent 1.8px),
+    radial-gradient(circle at 25px 22px, #FFF 1px, transparent 1.6px),
+    radial-gradient(circle at 11px 26px, #FFF .9px, transparent 1.5px),
+    radial-gradient(circle at 32px 9px, #FFF .9px, transparent 1.5px),
+    linear-gradient(#0B1230, #38427C);
+  box-shadow: inset 0 0 0 1px rgba(201, 211, 245, .45);
+  border-radius: inherit;
+}
+
+.ts-cloud {
+  right: 8px;
+  bottom: 7px;
+  width: 24px;
+  height: 9px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  opacity: calc(1 - var(--p));
+  transform: translateX(calc(var(--p) * 22px));
+}
+
+.ts-cloud::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.ts-knob {
+  left: 4px;
+  top: 4px;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #FFC22E;
+  box-shadow: 0 2px 6px rgba(9, 14, 36, .4);
+  transform: translateX(calc(var(--p) * 34px));
+}
+
+.ts-moon {
+  inset: 0;
+  border-radius: 50%;
+  opacity: var(--p);
+  background:
+    radial-gradient(circle at 10px 10px, #C9BE9C 3px, transparent 3.5px),
+    radial-gradient(circle at 19px 17px, #C9BE9C 2.4px, transparent 2.9px),
+    radial-gradient(circle at 11px 21px, #C9BE9C 1.7px, transparent 2.2px),
+    #F4EBD0;
+}
+
+.theme-switch.is-dragging :is(.ts-night, .ts-cloud, .ts-knob, .ts-moon) { transition: none; }
+.theme-switch:hover .ts-track { filter: brightness(1.06); }
+
+/* O'rta kenglikdagi noutbuklarda bo'lim tablari va tugmalar bir-biriga tegmasin */
+@media (min-width: 1251px) and (max-width: 1420px) {
+  .topbar { gap: 10px; }
+  .topbar-actions { gap: 7px; }
+  .topbar .lang-btn svg,
+  .topbar .tab svg,
+  .topbar .brand-sub { display: none; }
+  .topbar .tab { padding: 0 12px; }
 }

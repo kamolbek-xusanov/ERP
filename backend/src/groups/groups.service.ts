@@ -147,7 +147,8 @@ export class GroupsService {
   }
 
   async addMemberTx(em: EntityManager, groupId: string, studentId: string) {
-    const group = await em.findOneBy(Group, { id: groupId });
+    // Guruh qatori qulflanadi: parallel qo'shishlar navbat bilan sanaladi va sig'im oshib ketmaydi.
+    const group = await em.findOne(Group, { where: { id: groupId }, lock: { mode: 'pessimistic_write' } });
     if (!group) throw new NotFoundException('Guruh topilmadi.');
     if (await em.findOneBy(GroupMember, { groupId, studentId })) {
       throw new ConflictException("O'quvchi bu guruhda allaqachon bor.");

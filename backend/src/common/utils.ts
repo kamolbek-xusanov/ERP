@@ -1,13 +1,23 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { ValidateBy } from 'class-validator';
 import { DAYS, Day, MONTHS_UZ } from './enums';
 
 const OFFSET_MS = 5 * 3600000;
 
 export const LOGIN_RE = /^[a-z0-9._-]{4,30}$/;
 export const PHONE_RE = /^\+998[ -]?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}$/;
-export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const URL_RE = /^https?:\/\/\S+$/;
+
+/** YYYY-MM-DD va kalendarda haqiqatan bor sana (2026-02-31 o'tmaydi). */
+export const isDateKey = (v: unknown): boolean => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+};
+
+export const IsDateKey = () =>
+  ValidateBy({ name: 'isDateKey', validator: { validate: isDateKey, defaultMessage: () => "Sana YYYY-MM-DD ko'rinishida va haqiqiy bo'lsin." } });
 
 const shift = (d: Date) => new Date(d.getTime() + OFFSET_MS);
 

@@ -1,13 +1,13 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
 import { RULES } from '../config/rules';
-import { DATE_RE } from '../common/utils';
+import { IsDateKey } from '../common/utils';
 
 export class PaymentPlanDto {
   @IsInt({ message: "Summa butun son bo'lsin." })
   @Min(RULES.MIN_PAYMENT, { message: `Summa kamida ${RULES.MIN_PAYMENT} so'm bo'lsin.` })
   amount: number;
 
-  @Matches(DATE_RE, { message: "Sana YYYY-MM-DD ko'rinishida bo'lsin." })
+  @IsDateKey()
   dueDate: string;
 }
 
@@ -20,7 +20,7 @@ export class RecordPaymentDto {
   @Min(RULES.MIN_PAYMENT, { message: `Summa kamida ${RULES.MIN_PAYMENT} so'm bo'lsin.` })
   amount: number;
 
-  @Matches(DATE_RE, { message: "Sana YYYY-MM-DD ko'rinishida bo'lsin." })
+  @IsDateKey()
   paidAt: string;
 
   @IsString()

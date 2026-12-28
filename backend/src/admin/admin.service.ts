@@ -86,7 +86,8 @@ export class AdminService {
   }
 
   async createStudent(dto: CreateStudentDto, adminId: string) {
-    const groupIds = [...new Set(dto.groupIds ?? [])];
+    // Tartiblangan: ikki so'rov guruhlarni har xil tartibda qulflab, bir-birini kutib qolmasin (deadlock).
+    const groupIds = [...new Set(dto.groupIds ?? [])].sort();
     const user = await this.ds.transaction(async (em) => {
       const created = await this.accounts.createAccount(em, Role.STUDENT, dto);
       for (const groupId of groupIds) await this.groups.addMemberTx(em, groupId, created.id);

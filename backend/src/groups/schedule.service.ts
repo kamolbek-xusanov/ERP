@@ -49,7 +49,12 @@ export class ScheduleService {
     if (input.dueDate < todayKey()) throw fieldError('dueDate', "To'lov sanasi bugundan oldin bo'lmasin.");
     if (input.amount < RULES.MIN_PAYMENT) throw fieldError('amount', `Summa kamida ${RULES.MIN_PAYMENT} so'm bo'lsin.`);
     return this.ds.transaction(async (em) => {
-      const teacher = await em.findOneBy(User, { id: input.teacherId, role: Role.TEACHER, isActive: true });
+      // Ustoz qatori tranzaksiya oxirigacha qulflanadi: bir vaqtda kelgan ikkinchi so'rov kutadi
+      // va assertTeacherFree birinchi so'rov yozgan jadvalni ko'radi.
+      const teacher = await em.findOne(User, {
+        where: { id: input.teacherId, role: Role.TEACHER, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
       if (!teacher) throw fieldError('teacherId', 'Ustoz topilmadi.');
       let room: Room | null = null;
       if (input.roomId) {

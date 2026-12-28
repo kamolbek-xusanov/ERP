@@ -14,7 +14,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { Day } from '../common/enums';
-import { DATE_RE, LOGIN_RE, PHONE_RE } from '../common/utils';
+import { IsDateKey, LOGIN_RE, PHONE_RE } from '../common/utils';
 import { RULES } from '../config/rules';
 
 export class CreateUserDto {
@@ -108,7 +108,7 @@ export class CreateGroupDto {
   @Min(RULES.MIN_PAYMENT, { message: `Summa kamida ${RULES.MIN_PAYMENT} so'm bo'lsin.` })
   amount: number;
 
-  @Matches(DATE_RE, { message: "Sana YYYY-MM-DD ko'rinishida bo'lsin." })
+  @IsDateKey()
   dueDate: string;
 }
 

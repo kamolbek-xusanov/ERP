@@ -2,6 +2,7 @@ import { CSSProperties, FormEvent, useEffect, useLayoutEffect, useState } from '
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { HOME, useAuth } from '../auth/AuthContext';
+import { DEMO, DemoEntry } from '../auth/DemoEntry';
 import { Icon } from '../components/icons';
 import { Button, Field, FormError, Input } from '../components/ui';
 import { PageArt } from '../scene/PageArt';
@@ -29,19 +30,23 @@ export default function LoginPage() {
     return initTheme;
   }, [dark]);
 
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
+  const enter = async (name: string, password: string) => {
     setBusy(true);
     setError(null);
     try {
-      const user = await login(String(form.get('login')), String(form.get('password')));
+      const user = await login(name, password);
       navigate(HOME[user.role], { replace: true });
     } catch (err) {
       setError(err as ApiError);
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    void enter(String(form.get('login')), String(form.get('password')));
   };
 
   const sky = skyAt(t);
@@ -75,6 +80,7 @@ export default function LoginPage() {
         <Button type="submit" loading={busy}>
           Kirish
         </Button>
+        {DEMO && <DemoEntry busy={busy} onEnter={enter} />}
       </form>
     </div>
   );

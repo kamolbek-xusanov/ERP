@@ -7,6 +7,7 @@ import { Repository } from 'typeorm';
 import { RULES } from '../config/rules';
 import { verifyPassword } from '../common/utils';
 import { User } from '../database/entities';
+import { isDemo } from '../demo/demo.guard';
 import { LoginDto } from './auth.dto';
 
 const GENERIC_ERROR = "Login yoki parol noto'g'ri.";
@@ -62,6 +63,8 @@ export class AuthService {
   }
 
   async logout(userId: string) {
+    // Demo hisobi umumiy: bir mehmon chiqsa, qolganlarning sessiyasi tugamasligi kerak.
+    if (isDemo()) return;
     await this.users.increment({ id: userId }, 'tokenVersion', 1);
   }
 

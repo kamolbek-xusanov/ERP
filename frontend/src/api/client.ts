@@ -107,6 +107,11 @@ export const api = {
     const res = await request('/auth/login', { method: 'POST', body: JSON.stringify({ login, password }) });
     return parse<{ token: string; refreshToken: string; user: { id: string; role: string; fullName: string } }>(res);
   },
+  /** Server javob beryaptimi. Bepul demo server uxlab qolgan bo'lsa, shu so'rov uni uyg'otadi. */
+  async awake(signal: AbortSignal) {
+    const res = await fetch(`${BASE}/health`, { signal }).catch(() => null);
+    return !!res?.ok;
+  },
   async logout() {
     await request('/auth/logout', { method: 'POST', body: '{}' }).catch(() => undefined);
   },

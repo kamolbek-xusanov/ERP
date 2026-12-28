@@ -1,0 +1,31 @@
+# Render Blueprint: ochiq demo uchun API. Baza alohida (Neon), sayt esa Netlify'da turadi.
+services:
+  - type: web
+    name: eduvia-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:demo
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: 'true'
+      - key: DB_SSL
+        value: 'true'
+      - key: DB_SYNC
+        value: 'false'
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Bu ikkitasi Render sahifasida qo'lda kiritiladi, git'ga yozilmaydi.
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

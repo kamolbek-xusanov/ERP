@@ -9,6 +9,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard, RolesGuard } from './common/security';
 import { ContentModule } from './content/content.module';
+import { DemoGuard } from './demo/demo.guard';
 import { DatabaseModule } from './database/database.module';
 import { ExamsModule } from './exams/exams.module';
 import { FilesModule } from './files/files.module';
@@ -53,6 +54,7 @@ import { UsersModule } from './users/users.module';
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: DemoGuard },
   ],
 })
 export class AppModule {}

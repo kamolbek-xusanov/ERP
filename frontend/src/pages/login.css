@@ -66,3 +66,9 @@
   .login-card { padding: 26px 22px; }
 }
 .login.is-night .dx-birds { display: none; }
+
+.demo-entry { padding-top: 18px; border-top: 1px solid var(--border); }
+.demo-entry strong { font-size: 14px; }
+.demo-entry p { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; }
+.demo-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.demo-roles .btn { min-height: 44px; padding-inline: 8px; }

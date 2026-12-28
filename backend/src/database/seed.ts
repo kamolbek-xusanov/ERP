@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { AppModule } from '../app.module';
 import { Day, HomeworkStatus, Role } from '../common/enums';
 import { addDays, addHours, hashPassword, todayKey } from '../common/utils';
@@ -46,7 +46,16 @@ async function seed() {
     await app.close();
     return;
   }
+  await seedAll(em);
+  console.log('Seed tayyor.');
+  console.log('  admin / admin123');
+  console.log('  dilnoza.rahimova / ustoz123  (ustoz)');
+  console.log('  bekzod.rahimov / oquvchi123  (o\'quvchi)');
+  await app.close();
+}
 
+/** Asosiy va ko'p sonli demo ma'lumotni yozadi. Baza bo'sh bo'lishi kerak. */
+export async function seedAll(em: EntityManager) {
   const makeUser = async (role: Role, login: string, fullName: string, password: string, phone: string) => {
     const user = await em.save(
       em.create(User, { role, login, fullName, phone, passwordHash: await hashPassword(password), email: `${login}@skillsup.uz` }),
@@ -270,14 +279,11 @@ async function seed() {
   ]);
 
   await seedDemo(em);
-  console.log('Seed tayyor.');
-  console.log('  admin / admin123');
-  console.log('  dilnoza.rahimova / ustoz123  (ustoz)');
-  console.log('  bekzod.rahimov / oquvchi123  (o\'quvchi)');
-  await app.close();
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  seed().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

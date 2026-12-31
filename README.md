@@ -45,9 +45,9 @@ All names and numbers are demo data.
 
 | Part | Tools |
 | --- | --- |
-| Backend | NestJS 10, TypeScript, PostgreSQL, TypeORM, JWT, bcrypt, Swagger |
+| Backend | NestJS 11, TypeScript, PostgreSQL, TypeORM, JWT, bcrypt, Swagger |
 | Frontend | React 18, TypeScript, Vite, TanStack Query, React Router |
-| Tests | Jest, Supertest, a temporary PostgreSQL server |
+| Tests | Jest, Supertest, Playwright, a temporary PostgreSQL server |
 
 ## Architecture
 
@@ -68,6 +68,7 @@ backend/
   test/      end-to-end tests
 frontend/
   src/       pages per role, layouts, components, scene, i18n, api
+  e2e/       browser tests
 ```
 
 ### Main tables
@@ -91,6 +92,7 @@ erDiagram
 ## Authentication
 
 - Login returns a short access token (15 minutes) and a refresh token (7 days).
+- A refresh token works once. Reusing an old one after a one-minute grace period closes every session of that user.
 - Protected requests pass a JWT guard and a role guard: student, teacher or admin.
 - Each token carries a version. Logout raises the version, so all older tokens stop working.
 - Five failed logins lock that login and IP address for 15 minutes.
@@ -98,7 +100,7 @@ erDiagram
 ## Design decisions
 
 - **No double booking.** Creating a group locks the teacher's row, so parallel requests cannot book one teacher twice. A unique constraint protects each room slot.
-- **Group capacity.** Enrolment locks the group's row before it counts the members.
+- **Group capacity.** Enrolment locks the group's row before it counts the members, and the room's row, so nobody can shrink the room at the same moment.
 - **One transaction.** A group, its schedule and its payment plan are saved together or not at all.
 - **Passwords.** Only a bcrypt hash is stored. A new password is shown to the admin once.
 - **Debt.** Debt is the sum of the periods that fell due after the student joined, minus what the student paid to that group.
@@ -147,9 +149,15 @@ npm test                 # unit tests
 npm run test:e2e         # end-to-end tests on a temporary database
 ```
 
-The end-to-end tests cover login, sessions, roles, scheduling conflicts, group capacity, payments and debts.
+```bash
+cd backend && npm run build   # the browser tests start the built API
+cd ../frontend
+npm run test:e2e              # opens Edge on Windows, Chrome elsewhere
+```
 
-GitHub Actions runs the builds and all backend tests on every push to `main` and on pull requests.
+The end-to-end tests cover login, sessions, roles, scheduling conflicts, group capacity, payments and debts. The browser tests sign in as each role, open every menu page, record and cancel a payment, edit a room and check token renewal.
+
+GitHub Actions runs the builds and all tests on every push to `main` and on pull requests.
 
 ## Production build
 
@@ -166,4 +174,4 @@ Set `NODE_ENV=production` and `DB_SYNC=false`. For the frontend, `npm run build`
 
 - The failed login counter is kept in memory, so a restart clears it.
 - There is no live demo yet.
-- The frontend has no automated tests.
+- Browser tests cover the main paths, not every form.

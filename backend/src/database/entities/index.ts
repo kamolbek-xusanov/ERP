@@ -4,7 +4,7 @@ import { Group, GroupDeparture, GroupMember, GroupSchedule, PaymentPlan, Room } 
 import { Homework, HomeworkAttachment, StudentHomework, Submission, SubmissionFile } from './homework.entity';
 import { Attendance, ExamResult, Lesson, LessonProgress, LessonRating } from './lesson.entity';
 import { Activity, AuditLog, Notification, RankSnapshot, StoredFile } from './system.entity';
-import { Student, Teacher, User, UserSettings } from './user.entity';
+import { RefreshToken, Student, Teacher, User, UserSettings } from './user.entity';
 
 export * from './content.entity';
 export * from './finance.entity';
@@ -19,6 +19,7 @@ export const ENTITIES = [
   Student,
   Teacher,
   UserSettings,
+  RefreshToken,
   Room,
   Group,
   GroupSchedule,

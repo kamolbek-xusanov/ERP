@@ -1,3 +1,4 @@
+import { GroupsService } from '../src/groups/groups.service';
 import { TestContext, adminApi, createAdmin, createTestApp, groupBody } from './helpers';
 
 describe('Guruh va jadval', () => {
@@ -56,6 +57,24 @@ describe('Guruh va jadval', () => {
     for (let i = 0; i < 5; i += 1) students.push(await api.student(uniq('oquvchi')));
     const res = await Promise.all(students.map((id) => api.post(`/students/${id}/enrol`, { groupId: group.body.id })));
     expect(statuses(res)).toEqual([204, 204, 409, 409, 409]);
+  });
+
+  it("o'quvchi qo'shilayotgan paytda xona sig'imini undan pastga tushirib bo'lmaydi", async () => {
+    const name = uniq('Xona ');
+    const roomId = await api.room(name, 2);
+    const group = await api.post('/groups', groupBody(await api.teacher(uniq('ustoz')), { roomId })).expect(201);
+    const students = [await api.student(uniq('oquvchi')), await api.student(uniq('oquvchi'))];
+    const groups = ctx.app.get(GroupsService);
+
+    // Ikki o'quvchi qo'shildi, lekin tranzaksiya hali yopilmadi: PUT shu payt keladi va kutishi kerak.
+    let shrink: Promise<{ status: number }>;
+    await ctx.ds.transaction(async (em) => {
+      for (const id of students) await groups.addMemberTx(em, group.body.id, id);
+      shrink = api.put(`/rooms/${roomId}`, { name, capacity: 1 }).then((r) => r);
+      await new Promise((done) => setTimeout(done, 500));
+    });
+    expect((await shrink).status).toBe(409);
+    await api.put(`/rooms/${roomId}`, { name, capacity: 3 }).expect(200);
   });
 
   it("noto'g'ri sana 500 emas, 422 qaytaradi", async () => {

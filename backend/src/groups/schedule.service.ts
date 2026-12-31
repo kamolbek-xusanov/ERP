@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, MoreThanOrEqual, Repository } from 'typeorm';
 import { DAY_UZ, Day, Role } from '../common/enums';
@@ -66,9 +66,10 @@ export class ScheduleService {
     return teacher;
   }
 
+  /** Xona o'qish uchun qulflanadi: jadval yozilguncha uning sig'imi o'zgarmaydi. */
   private async findRoom(em: EntityManager, id?: string | null): Promise<Room | null> {
     if (!id) return null;
-    const room = await em.findOneBy(Room, { id });
+    const room = await em.findOne(Room, { where: { id }, lock: { mode: 'pessimistic_read' } });
     if (!room) throw fieldError('roomId', 'Xona topilmadi.');
     return room;
   }
@@ -173,11 +174,5 @@ export class ScheduleService {
       .innerJoin('s.group', 'g')
       .where('s.roomId IS NOT NULL AND s.day = :day AND g.isActive = true', { day })
       .getCount();
-  }
-
-  async roomOrFail(id: string): Promise<Room> {
-    const room = await this.rooms.findOneBy({ id });
-    if (!room) throw new NotFoundException('Xona topilmadi.');
-    return room;
   }
 }

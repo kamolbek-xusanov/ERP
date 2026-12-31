@@ -12,6 +12,7 @@ import {
   Homework,
   Lesson,
   PaymentPlan,
+  Room,
   StudentHomework,
 } from '../database/entities';
 import { HomeworkStatus } from '../common/enums';
@@ -105,9 +106,13 @@ export class GroupsService {
     return caps.length ? Math.min(...caps) : RULES.DEFAULT_ONLINE_CAPACITY;
   }
 
+  /** Xona qatori o'qish uchun qulflanadi: shu tranzaksiya tugaguncha uning sig'imini kamaytirib bo'lmaydi. */
   async capacityTx(em: EntityManager, groupId: string): Promise<number> {
-    const rows = await em.find(GroupSchedule, { where: { groupId }, relations: { room: true } });
-    return this.capacityFrom(rows);
+    const rows = await em.findBy(GroupSchedule, { groupId });
+    const ids = [...new Set(rows.flatMap((r) => (r.roomId ? [r.roomId] : [])))];
+    if (!ids.length) return RULES.DEFAULT_ONLINE_CAPACITY;
+    const rooms = await em.find(Room, { where: { id: In(ids) }, order: { id: 'ASC' }, lock: { mode: 'pessimistic_read' } });
+    return Math.min(...rooms.map((r) => r.capacity));
   }
 
   nextSession(schedule: GroupSchedule[], now = new Date()): NextSession | null {

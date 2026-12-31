@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, PrimaryGeneratedColumn } from 'typeorm';
 import { Role, ThemeMode } from '../../common/enums';
 
 @Entity('users')
@@ -30,6 +30,24 @@ export class User {
   @Column({ name: 'token_version', type: 'int', default: 0 }) tokenVersion: number;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt: Date;
+}
+
+/** Berilgan refresh tokenlar. Tokenning o'zi saqlanmaydi, faqat uning `jti` raqami. */
+@Entity('refresh_tokens')
+export class RefreshToken {
+  @PrimaryColumn({ type: 'uuid' }) id: string;
+
+  @Index()
+  @Column({ name: 'user_id', type: 'uuid' })
+  userId: string;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
+
+  @Column({ name: 'expires_at', type: 'timestamptz' }) expiresAt: Date;
+
+  @Column({ name: 'used_at', type: 'timestamptz', nullable: true }) usedAt: Date | null;
 }
 
 @Entity('students')
